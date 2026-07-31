@@ -1,0 +1,95 @@
+import os
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Academic plotting aesthetics
+sns.set_theme(style="ticks")
+plt.rcParams.update({
+    'font.size': 11,
+    'axes.labelsize': 12,
+    'axes.titlesize': 13,
+    'xtick.labelsize': 10,
+    'ytick.labelsize': 10
+})
+
+def analyze_delhi_epidemiological_data(file_path):
+    print("Parsing official IHME GBD dataset for Delhi...")
+    df = pd.read_csv(file_path)
+    
+    # Clean whitespace or structural column anomalies
+    df.columns = df.columns.str.strip()
+    
+    # 1. Separate the data by Metric Name for clean analysis
+    df_rate = df[df['metric_name'].str.lower() == 'rate'].sort_values('year')
+    df_number = df[df['metric_name'].str.lower() == 'number'].sort_values('year')
+    df_percent = df[df['metric_name'].str.lower() == 'percent'].sort_values('year')
+    
+    print(f"✓ Extracted {len(df_rate)} years of normalized health rates.")
+
+    # -----------------------------------------------------------------
+    # VISUALIZATION: THE HISTORICAL HEALTH TOLL (DUAL-AXIS TREND)
+    # -----------------------------------------------------------------
+    fig, ax1 = plt.subplots(figsize=(10, 6))
+    
+    # Timeline axis
+    years = df_rate['year'].values
+    
+    # Left Axis: Absolute Deaths (Number)
+    color_num = '#c0392b'
+    ax1.set_xlabel('Timeline Horizon (Years)', labelpad=10)
+    ax1.set_ylabel('Absolute Attributable Deaths (Count)', color=color_num)
+    line1 = ax1.plot(years, df_number['val'], color=color_num, linewidth=2.5, marker='o', label='Absolute Deaths')
+    ax1.fill_between(years, df_number['lower'], df_number['upper'], color=color_num, alpha=0.15, label='95% Uncertainty Interval')
+    ax1.tick_params(axis='y', labelcolor=color_num)
+    ax1.grid(True, alpha=0.3)
+    
+    # Right Axis: Mortality Rate per 100k
+    ax2 = ax1.twinx()
+    color_rate = '#2c3e50'
+    ax2.set_ylabel('Mortality Rate (per 100,000 population)', color=color_rate)
+    line2 = ax2.plot(years, df_rate['val'], color=color_rate, linewidth=2, linestyle='--', marker='s', label='Mortality Rate')
+    ax2.tick_params(axis='y', labelcolor=color_rate)
+    
+    # Merged Legends
+    lines = line1 + line2
+    labels = [l.get_label() for l in lines]
+    ax1.legend(lines, labels, loc='upper left')
+    
+    plt.title('Figure 5.1: Historical Chronic Respiratory Mortality Attributable to\nAmbient Particulate Matter Pollution (Delhi)', pad=15)
+    
+    plt.tight_layout()
+    plt.savefig("./outputs/delhi_historical_health_trends.png", dpi=300)
+    plt.close()
+    print("✓ Saved historical trend analysis to ./outputs/delhi_historical_health_trends.png")
+
+    # -----------------------------------------------------------------
+    # STATISTICAL INSIGHTS GENERATION FOR THE TEXT
+    # -----------------------------------------------------------------
+    # Compute percentage changes to write directly into your findings chapter
+    if len(df_rate) > 1:
+        initial_rate = df_rate['val'].iloc[0]
+        final_rate = df_rate['val'].iloc[-1]
+        pct_change_rate = ((final_rate - initial_rate) / initial_rate) * 100
+        
+        initial_num = df_number['val'].iloc[0]
+        final_num = df_number['val'].iloc[-1]
+        pct_change_num = ((final_num - initial_num) / initial_num) * 100
+        
+        print("\n=== THESIS STATISTICAL BULLET POINTS ===")
+        print(f"• Total Absolute Burden Change ({df_rate['year'].iloc[0]}-{df_rate['year'].iloc[-1]}): Increased by {pct_change_num:.2f}%")
+        print(f"• Normalized Risk Rate Change ({df_rate['year'].iloc[0]}-{df_rate['year'].iloc[-1]}): Shifted by {pct_change_rate:.2f}%")
+        print("==============================10  ==========")
+
+if __name__ == "__main__":
+    os.makedirs("./outputs", exist_ok=True)
+    
+    # Replace with your actual file path
+    ihme_csv_path = "./archive/IHME-GBD_2021_DATA-17db6c90-1.csv"
+    
+    try:
+        analyze_delhi_epidemiological_data(ihme_csv_path)
+    except FileNotFoundError:
+        # Fallback simulation to test the code structure if the file path isn't mapped
+        print(f"⚠ Could not locate '{ihme_csv_path}'. Check your local file paths.")
