@@ -274,6 +274,56 @@ def train_predictive_framework(df):
     plt.savefig('./outputs/AQI_8.machine_learning_feature_importance.png', dpi=300)
     plt.close()
     print("[Success] Algorithmic metrics calculated. Analytical chart saved to './output/'.")
+def generate_pollutant_proportions(delhi_df):
+    # Calculates the relative proportions of core criteria pollutants over time.
+    print("[Analysis] Generating pollutant composition proportion charts...")
+    df_props = delhi_df.copy()
+    df_props['year'] = df_props['date'].dt.year
+    
+    # Isolate the core continuous pollutants (scientific criteria pollutants)
+    pollutants = ['pm25', 'pm10', 'no2', 'so2', 'co', 'o3']
+    
+    # Calculate the annual mean for each pollutant and drop missing data safely
+    annual_means = df_props.groupby('year')[pollutants].mean().dropna()
+    
+    # Normalize values into 100% stacked proportions across each year row
+    annual_props = annual_means.div(annual_means.sum(axis=1), axis=0) * 100
+    
+    plt.figure(figsize=(12, 6))
+    annual_props.plot(kind='area', stacked=True, colormap='viridis', alpha=0.85, ax=plt.gca())
+    
+    plt.title('Relative Proportion of Criteria Pollutants Over Time (Delhi Baseline)')
+    plt.ylabel('Percentage of Total Measured Pollutant Load (%)')
+    plt.xlabel('Year')
+    plt.legend(title='Criteria Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
+    
+    plt.tight_layout()
+    plt.savefig('./outputs/AQI_9.pollutant_proportions_area.png', dpi=300)
+    plt.close()
+
+def generate_pollutant_trends(delhi_df):
+    # Plots the absolute temporal trends of individual pollutants.
+    print("[Analysis] Generating individual pollutant absolute trend trajectories...")
+    df_trends = delhi_df.copy()
+    df_trends['year'] = df_trends['date'].dt.year
+    
+    pollutants = ['pm25', 'pm10', 'no2', 'o3'] # Omitted SO2/CO for visual clarity due to vastly different scales
+    
+    annual_trends = df_trends.groupby('year')[pollutants].mean().dropna()
+    
+    plt.figure(figsize=(12, 6))
+    for col in annual_trends.columns:
+        plt.plot(annual_trends.index, annual_trends[col], marker='o', linewidth=2.5, label=col.upper())
+        
+    plt.title('Absolute Temporal Trends of Criteria Pollutants (Delhi Baseline)')
+    plt.ylabel('Mean Concentration')
+    plt.xlabel('Year')
+    plt.grid(True, alpha=0.3)
+    plt.legend(title='Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
+    
+    plt.tight_layout()
+    plt.savefig('./outputs/AQI_10.pollutant_absolute_trends.png', dpi=300)
+    plt.close()
 # --- MAIN ENGINE CONTROL EXECUTION ---
 def main():
     setup_directories()
@@ -294,7 +344,10 @@ def main():
     perform_time_series_decomposition(delhi_subset)
     generate_linear_and_poly_projections(delhi_subset)
     compute_degradation_metrics(delhi_subset)
-    # New Integrated Cross-Dataset Module Execution
+    # Pollutant Mix & Trajectory Visualizations
+    generate_pollutant_proportions(delhi_subset)
+    generate_pollutant_trends(delhi_subset)
+    # Integrated Cross-Dataset Module Execution
     generate_cross_dataset_correlations(delhi_subset)
     processed_df = advanced_feature_pipeline(data_file_path)
     train_predictive_framework(processed_df)
