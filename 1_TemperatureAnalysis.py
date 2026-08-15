@@ -23,6 +23,7 @@ plt.rcParams.update({
     'figure.titlesize': 15
 })
 # 1: LOAD & SANITIZE DELHI DAILY TEMPERATURE DATA
+
 print("1: Sanitizing and compiling Delhi specific data 1951-2024.")
 try:
     df_delhi = pd.read_csv('./archive/DelhiDailyTemperatureData_1951To2024.csv')
