@@ -26,19 +26,71 @@ def read_aqi_data(file_path):
     print(f"[ETL] Regional dataset parsed successfully. Total rows: {len(df)}")
     return df
 # --- VISUALIZATION FUNCTIONS ---
-def generate_city_trends(df):
-    # Plots multi-city yearly mean AQI trajectories (Thesis Chapter 3 baseline).
+def generate_yearly_city_trends(df):
+    # Plots multi-city yearly mean AQI trajectories with an overall linear regression trendline.
     df_trends = df.copy()
     df_trends['year'] = df_trends['date'].dt.year
+    
     plt.figure(figsize=(12, 6))
-    sns.lineplot(data=df_trends, x='year', y='aqi', hue='city', estimator='mean', marker='o')
+    
+    # Plot individual city lines
+    sns.lineplot(data=df_trends, x='year', y='aqi', hue='city', estimator='mean', marker='o', errorbar=None)
+    
+    # Calculate overall regional mean per year for the regression line
+    yearly_mean = df_trends.groupby('year')['aqi'].mean().reset_index()
+    
+    # Compute Linear Regression
+    X = yearly_mean['year'].values.reshape(-1, 1)
+    y = yearly_mean['aqi'].values
+    lin_model = LinearRegression()
+    lin_model.fit(X, y)
+    yearly_mean['trend'] = lin_model.predict(X)
+    
+    # Overlay the trendline
+    plt.plot(yearly_mean['year'], yearly_mean['trend'], color='black', linestyle='--', linewidth=2.5, label='Regional Linear Trend')
+    
     plt.title("Yearly Average AQI Dynamics Across Study Corridors")
     plt.ylabel("Mean AQI Score")
     plt.xlabel("Year")
     plt.grid(True, alpha=0.3)
     plt.legend(title="Target Cities", bbox_to_anchor=(1.05, 1), loc='upper left')
     plt.tight_layout() 
-    plt.savefig('./outputs/AQI_1.city_yearly_aqi_trends.png', dpi=300)
+    plt.savefig('./outputs/AQI_1a.city_yearly_aqi_trends.png', dpi=300)
+    plt.close()
+
+def generate_monthly_city_trends(df):
+    # Plots multi-city monthly mean AQI trajectories with an overall linear regression trendline.
+    df_trends = df.copy()
+    df_trends['year_month'] = df_trends['date'].dt.to_period('M').dt.to_timestamp()
+    
+    plt.figure(figsize=(14, 6))
+    
+    # Plot individual city lines
+    sns.lineplot(data=df_trends, x='year_month', y='aqi', hue='city', estimator='mean', errorbar=None)
+    
+    # Calculate overall regional mean per month for the regression line
+    monthly_mean = df_trends.groupby('year_month')['aqi'].mean().reset_index()
+    
+    # Convert datetime to ordinal for linear regression math
+    monthly_mean['date_ordinal'] = monthly_mean['year_month'].apply(lambda x: x.toordinal())
+    
+    # Compute Linear Regression
+    X = monthly_mean['date_ordinal'].values.reshape(-1, 1)
+    y = monthly_mean['aqi'].values
+    lin_model = LinearRegression()
+    lin_model.fit(X, y)
+    monthly_mean['trend'] = lin_model.predict(X)
+    
+    # Overlay the trendline using the original datetime for the x-axis
+    plt.plot(monthly_mean['year_month'], monthly_mean['trend'], color='black', linestyle='--', linewidth=2.5, label='Regional Linear Trend')
+    
+    plt.title("Monthly Average AQI Dynamics Across Study Corridors")
+    plt.ylabel("Mean AQI Score")
+    plt.xlabel("Timeline (Monthly Granularity)")
+    plt.grid(True, alpha=0.3)
+    plt.legend(title="Target Cities", bbox_to_anchor=(1.05, 1), loc='upper left')
+    plt.tight_layout() 
+    plt.savefig('./outputs/AQI_1b.city_monthly_aqi_trends.png', dpi=300)
     plt.close()
 def generate_seasonal_violin_distribution(df):
     # Renders the chemical/AQI structural shift fingerprint between winter and regular seasons.
@@ -337,7 +389,8 @@ def main():
     delhi_subset = aqi_data[aqi_data['city'] == 'Delhi'].copy()
     # Exploration & Descriptive Visualization Array Phase
     print("[EDA] Building exploratory visual analysis portfolios...")
-    generate_city_trends(aqi_data)
+    generate_yearly_city_trends(aqi_data)
+    generate_monthly_city_trends(aqi_data)
     generate_seasonal_violin_distribution(aqi_data)
     generate_seasonal_heatmap(aqi_data)
     # Statistical Engineering & Prediction Modeling Phase
