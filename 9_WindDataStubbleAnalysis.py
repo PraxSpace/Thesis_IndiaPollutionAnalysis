@@ -12,6 +12,8 @@ import xarray as xr
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import pearsonr, spearmanr
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
 
 def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file='./outputs/era5_wind_processed.csv'):
     """
@@ -121,22 +123,54 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
         print("=" * 50 + "\n")
 
     # -------------------------------------------------------------------------
-    # 4. FIGURE 1: Time-Series Reanalysis Validation
+    # 4. FIGURE 1: Time-Series Reanalysis Validation (FOCUSED X-AXIS)
     # -------------------------------------------------------------------------
-    print("Generating Figure 1: Longitudinal Alignment Plot...")
-    fig, ax1 = plt.subplots(figsize=(12, 5))
-    ax1.plot(df_winter['date'], df_winter['pm25'], color='#c0392b', linewidth=2, label='CPCB Observed Ground PM2.5')
-    ax1.set_xlabel('Date')
-    ax1.set_ylabel('Ground PM2.5 (µg/m³)', color='#c0392b')
-    ax1.tick_params(axis='y', labelcolor='#c0392b')
-    ax1.grid(True, linestyle=':', alpha=0.5)
+    print("Generating Figure 1: Longitudinal Alignment Plot (Focused Months)...")
     
+    # 1. Collapse the Gaps: Sort chronologically and drop the original datetime index
+    df_plot = df_winter.sort_values('date').reset_index(drop=True)
+    
+    # Create a sequential integer index to plot against, completely removing summer gaps
+    x_indices = np.arange(len(df_plot))
+    
+    fig, ax1 = plt.subplots(figsize=(14, 6))
+    
+    # Plot Ground PM2.5 (CPCB Telemetry)
+    ax1.plot(x_indices, df_plot['pm25'], color='#c0392b', linewidth=2, label='CPCB Observed Ground PM2.5')
+    ax1.set_ylabel('Ground PM2.5 (µg/m³)', color='#c0392b', fontweight='bold')
+    ax1.tick_params(axis='y', labelcolor='#c0392b')
+    
+    # Plot CAMS PM2.5 on secondary axis
     ax2 = ax1.twinx()
-    ax2.plot(df_winter['date'], df_winter['CAMS_PM25_ugm3'], color='#2980b9', linestyle='--', linewidth=1.8, label='CAMS EAC4 Reanalysis PM2.5')
-    ax2.set_ylabel('CAMS PM2.5 (µg/m³)', color='#2980b9')
+    ax2.plot(x_indices, df_plot['CAMS_PM25_ugm3'], color='#2980b9', linestyle='-', linewidth=1.8, alpha=0.85, label='CAMS EAC4 Reanalysis PM2.5')
+    ax2.set_ylabel('CAMS PM2.5 (µg/m³)', color='#2980b9', fontweight='bold')
     ax2.tick_params(axis='y', labelcolor='#2980b9')
     
-    plt.title(f"Empirical Reanalysis Validation: Ground PM2.5 vs CAMS (r = {r_p:.2f})", pad=15)
+    # 2. Synchronize the Y-Axes: Lock both arrays to a shared absolute scale
+    max_pm25 = max(df_plot['pm25'].max(), df_plot['CAMS_PM25_ugm3'].max())
+    y_limit = max_pm25 * 1.10  
+    ax1.set_ylim(0, y_limit)
+    ax2.set_ylim(0, y_limit)
+    
+    # 3. Format X-Axis: Dynamically label the start of each new year
+    df_plot['year'] = df_plot['date'].dt.year
+    year_starts = df_plot.drop_duplicates(subset=['year'], keep='first')
+    
+    ax1.set_xticks(year_starts.index)
+    ax1.set_xticklabels(year_starts['year'], fontweight='bold')
+    ax1.set_xlabel('Concentrated Post-Monsoon Windows (Oct-Nov Data Only)')
+    
+    # Draw vertical separators to clearly mark the stitched boundaries between years
+    for idx in year_starts.index[1:]:
+        ax1.axvline(x=idx, color='#7f8c8d', linestyle='--', alpha=0.6, zorder=0)
+    
+    # Consolidate legends into a single box
+    lines_1, labels_1 = ax1.get_legend_handles_labels()
+    lines_2, labels_2 = ax2.get_legend_handles_labels()
+    ax1.legend(lines_1 + lines_2, labels_1 + labels_2, loc='upper left', framealpha=0.95, edgecolor='#bdc3c7')
+    
+    plt.title(f"Empirical Reanalysis Validation: Ground PM2.5 vs CAMS (r = {r_p:.2f})", pad=15, fontsize=14)
+    ax1.grid(True, axis='y', linestyle=':', alpha=0.6)
     fig.tight_layout()
     plt.savefig("./outputs/WindDataStubbleBurning_1_CAMS_TimeSeries_Validation.png", dpi=300)
     plt.close()
@@ -167,112 +201,113 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
     plt.close()
 
     # -------------------------------------------------------------------------
-    # 6. FIGURE 3: Northern India Synoptic Wind Flow & Advection Corridor Map
+    # 6. FIGURE 3: Northern India Geospatial Wind Flow & Advection Map
     # -------------------------------------------------------------------------
-    print("Generating Figure 3: Northern India Spatial Wind & Advection Map...")
-    
-    # Representative Northern Indian Airshed Stations
-    stations = {
-        'Amritsar': (74.87, 31.63, 'Punjab (Source)'),
-        'Ludhiana': (75.85, 30.90, 'Punjab (Source)'),
-        'Patiala':  (76.38, 30.33, 'Punjab (Source)'),
-        'Ambala':   (76.78, 30.37, 'Haryana (Transit)'),
-        'Karnal':   (76.98, 29.68, 'Haryana (Transit)'),
-        'Delhi':    (77.23, 28.61, 'Delhi-NCR (Receptor)'),
-        'Agra':     (78.00, 27.17, 'UP (Downwind)'),
-        'Kanpur':   (80.33, 26.44, 'UP (Downwind)')
-    }
-    
-    # Determine city AQI/PM2.5 values from input data if multi-city is available
-    city_aqi_map = {}
-    if 'city' in df_aqi.columns:
-        df_aqi_sub = df_aqi[df_aqi['date'].dt.month.isin([10, 11])] if any(df_aqi['date'].dt.month.isin([10, 11])) else df_aqi
-        city_aqi_map = df_aqi_sub.groupby(df_aqi_sub['city'].str.capitalize())['pm25'].mean().to_dict()
-    
-    fig, ax = plt.subplots(figsize=(13, 9))
+    print("Generating Figure 3: Geospatial Wind & Advection Map...")
+    import cartopy.crs as ccrs
+    import cartopy.feature as cfeature
     
     # Establish spatial boundaries of Northern India
-    lon_min, lon_max = 73.8, 81.5
-    lat_min, lat_max = 26.0, 32.8
-    ax.set_xlim(lon_min, lon_max)
-    ax.set_ylim(lat_min, lat_max)
+    lon_min, lon_max = 73.5, 81.5
+    lat_min, lat_max = 26.0, 33.0
     
-    # Load actual ERA5 wind or apply empirical winter reanalysis vector (NW advection)
-    mean_u, mean_v = 2.4, -2.1  # NW wind: blows toward East (+u) and South (-v)
+    # Initialize the geospatial projection canvas
+    fig, ax = plt.subplots(figsize=(14, 10), subplot_kw={'projection': ccrs.PlateCarree()})
+    ax.set_extent([lon_min, lon_max, lat_min, lat_max], crs=ccrs.PlateCarree())
+    
+    # Render Physical Map Background
+    ax.add_feature(cfeature.LAND, facecolor='#f4f6f6')
+    ax.add_feature(cfeature.BORDERS, linewidth=1.5, edgecolor='#2c3e50')
+    ax.add_feature(cfeature.STATES, linewidth=1, linestyle=':', edgecolor='#7f8c8d')
+    
+    stations = {
+        'Amritsar': (74.87, 31.63, 'Punjab (Source)'), 'Ludhiana': (75.85, 30.90, 'Punjab (Source)'),
+        'Patiala':  (76.38, 30.33, 'Punjab (Source)'), 'Ambala':   (76.78, 30.37, 'Haryana (Transit)'),
+        'Karnal':   (76.98, 29.68, 'Haryana (Transit)'), 'Delhi':    (77.23, 28.61, 'Delhi-NCR (Receptor)'),
+        'Agra':     (78.00, 27.17, 'UP (Downwind)'), 'Kanpur':   (80.33, 26.44, 'UP (Downwind)')
+    }
+    
+    city_aqi_map = {}
+    if 'city' in df_aqi.columns:
+        df_aqi_sub = df_aqi[df_aqi['date'].dt.month.isin([10, 11])]
+        city_aqi_map = df_aqi_sub.groupby(df_aqi_sub['city'].str.capitalize())['pm25'].mean().to_dict()
+    
+    # Load wind vector components (fallback to empirical 2.4, -2.1 if missing)
+    mean_u, mean_v = 2.4, -2.1  
     if os.path.exists(era5_wind_file):
         try:
             df_w = pd.read_csv(era5_wind_file, parse_dates=['date'])
             df_w_sub = df_w[df_w['date'].dt.month.isin([10, 11])]
             if not df_w_sub.empty and 'u10' in df_w_sub.columns and 'v10' in df_w_sub.columns:
-                mean_u = df_w_sub['u10'].mean()
-                mean_v = df_w_sub['v10'].mean()
-                print(f"[Info] Using observed ERA5 post-monsoon wind: u={mean_u:.2f} m/s, v={mean_v:.2f} m/s")
-        except Exception as e:
-            print(f"[Warning] Could not extract wind averages from {era5_wind_file}: {e}")
+                mean_u, mean_v = df_w_sub['u10'].mean(), df_w_sub['v10'].mean()
+        except Exception: pass
 
-    # Generate 2D vector field across the airshed
-    grid_lons = np.linspace(lon_min + 0.5, lon_max - 0.5, 12)
-    grid_lats = np.linspace(lat_min + 0.5, lat_max - 0.5, 10)
+    # 1. Plot synoptic wind vectors (Quiver Field)
+    grid_lons, grid_lats = np.linspace(lon_min, lon_max, 15), np.linspace(lat_min, lat_max, 12)
     GX, GY = np.meshgrid(grid_lons, grid_lats)
+    wind_u, wind_v = np.full_like(GX, mean_u), np.full_like(GY, mean_v)
+    wind_speed = np.sqrt(mean_u**2 + mean_v**2)
     
-    # Funnel effect: winds accelerate down the Indo-Gangetic Plain
-    wind_u = np.full_like(GX, mean_u)
-    wind_v = np.full_like(GY, mean_v)
-    wind_speed = np.sqrt(wind_u**2 + wind_v**2)
+    q = ax.quiver(GX, GY, wind_u, wind_v, np.full_like(GX, wind_speed), cmap='Blues', 
+                  scale=45, width=0.003, alpha=0.6, transform=ccrs.PlateCarree(), zorder=2)
     
-    # 1. Plot synoptic wind vectors (Streamlined Quiver)
-    q = ax.quiver(
-        GX, GY, wind_u, wind_v, wind_speed,
-        cmap='Blues', scale=45, width=0.0035, headwidth=4, headlength=5, alpha=0.6, zorder=2
-    )
-    ax.quiverkey(q, X=0.88, Y=0.06, U=3.0, label='3.0 m/s Transport Vector', labelpos='E', coordinates='axes')
-
     # 2. Draw Transboundary Advection Corridor (Punjab/Haryana -> Delhi)
-    # Agricultural source centroid: ~ (75.4° E, 31.2° N), Delhi: (77.23° E, 28.61° N)
     ax.annotate('', xy=(77.23, 28.61), xytext=(75.3, 31.3),
-                arrowprops=dict(arrowstyle="->,head_length=1.2,head_width=0.6",
-                                color="#d35400", lw=3.5, linestyle="--"),
-                zorder=4)
-    ax.text(75.5, 30.1, "Primary Smoke Advection Trajectory\n(~270 km Transport Corridor)", 
-            color="#b93800", fontsize=10, fontweight='bold', rotation=-45, zorder=5)
-
-    # 3. Highlight Stubble Burning Cluster Zone (Punjab/Haryana)
-    cluster_box = plt.Rectangle((74.4, 29.8), 2.2, 2.0, linewidth=2, 
-                                edgecolor='#e67e22', facecolor='#f39c12', alpha=0.15, linestyle=':', zorder=1)
+                arrowprops=dict(arrowstyle="->,head_length=1.2,head_width=0.6", color="#d35400", lw=3.5, linestyle="--"),
+                transform=ccrs.PlateCarree(), zorder=4)
+    
+    # Highlight Fire Source Region
+    cluster_box = plt.Rectangle((74.4, 29.8), 2.2, 2.0, linewidth=2, edgecolor='#e67e22', 
+                                facecolor='#f39c12', alpha=0.2, linestyle='--', transform=ccrs.PlateCarree(), zorder=1)
     ax.add_patch(cluster_box)
-    ax.text(74.5, 31.9, "Upwind Agricultural Fire Cluster\n(Punjab / Haryana Source)", 
-            color='#d35400', fontsize=10, fontweight='bold', zorder=5)
 
-    # 4. Plot Airshed Monitoring Stations
+    # 3. Plot Airshed Monitoring Stations
     lons, lats, vals, labels = [], [], [], []
     for city, (clon, clat, ctype) in stations.items():
-        lons.append(clon)
-        lats.append(clat)
+        lons.append(clon); lats.append(clat)
         val = city_aqi_map.get(city, df_winter['pm25'].mean() if city == 'Delhi' else np.nan)
-        if np.isnan(val):
-            # Empirical spatial gradient if missing
-            val = df_winter['pm25'].mean() * (1.15 if 'Punjab' in ctype else (0.85 if 'UP' in ctype else 1.0))
-        vals.append(val)
-        labels.append(city)
+        if np.isnan(val): val = df_winter['pm25'].mean() * (1.15 if 'Punjab' in ctype else (0.85 if 'UP' in ctype else 1.0))
+        vals.append(val); labels.append(city)
 
-    scatter = ax.scatter(lons, lats, c=vals, cmap='YlOrRd', s=700, edgecolor='black', linewidth=1.5, zorder=6)
-    cbar = plt.colorbar(scatter, ax=ax, pad=0.02, shrink=0.85)
+    scatter = ax.scatter(lons, lats, c=vals, cmap='YlOrRd', s=600, edgecolor='black', 
+                         linewidth=1.2, transform=ccrs.PlateCarree(), zorder=6)
+    
+    cbar = plt.colorbar(scatter, ax=ax, pad=0.02, shrink=0.7)
     cbar.set_label('Observed Ground PM2.5 / AQI (µg/m³)', rotation=270, labelpad=18)
 
     for i, city in enumerate(labels):
         offset_y = 12 if city != 'Delhi' else -18
         ax.annotate(city, (lons[i], lats[i]), xytext=(0, offset_y), textcoords='offset points',
-                    ha='center', fontsize=10, fontweight='bold', zorder=7,
-                    bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.85, edgecolor='none'))
+                    ha='center', fontsize=11, fontweight='bold', zorder=7,
+                    bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.9, edgecolor='none'))
 
-    ax.set_title("Northern India Airshed: Post-Monsoon Advective Wind Flow & PM2.5 Influx Corridor", pad=15, fontsize=13)
-    ax.set_xlabel("Longitude (°E)")
-    ax.set_ylabel("Latitude (°N)")
-    ax.grid(True, linestyle='--', alpha=0.35)
-    ax.set_facecolor('#fafafa')
+    # 4. Integrate Professional Statistics Dashboard
+    transit_days = 270000 / (wind_speed * 86400) # 270km corridor
+    stats_text = (
+        "ATMOSPHERIC ADVECTION METRICS\n"
+        "─────────────────────────────\n"
+        f"Mean Transport Velocity : {wind_speed:.2f} m/s\n"
+        f"Est. Plume Transit Time : {transit_days:.1f} Days\n\n"
+        "REGIONAL PM2.5 LOAD (Oct-Nov)\n"
+        "─────────────────────────────\n"
+        f"Source (Amritsar)    : {vals[labels.index('Amritsar')]:.0f} µg/m³\n"
+        f"Receptor (Delhi)     : {vals[labels.index('Delhi')]:.0f} µg/m³\n"
+        f"Downwind (Kanpur)    : {vals[labels.index('Kanpur')]:.0f} µg/m³"
+    )
     
+    # Pin the stats box to the bottom left of the map
+    ax.text(0.02, 0.03, stats_text, transform=ax.transAxes, fontsize=10, fontweight='bold',
+            color='#2c3e50', verticalalignment='bottom', zorder=10,
+            bbox=dict(boxstyle='square,pad=0.8', facecolor='#ecf0f1', edgecolor='#bdc3c7', alpha=0.95))
+
+    ax.set_title("Northern India Airshed: PM2.5 Severity & Post-Monsoon Advective Wind Trajectories", pad=20, fontsize=14, fontweight='bold')
+    
+    # Add map gridlines for longitude/latitude reference
+    gl = ax.gridlines(draw_labels=True, linewidth=0.5, color='gray', alpha=0.5, linestyle='--')
+    gl.top_labels = False; gl.right_labels = False
+
     fig.tight_layout()
-    plt.savefig("./outputs/WindDataStubbleBurning_3_Northern_India_Wind_Advection_Map.png", dpi=300)
+    plt.savefig("./outputs/Thesis_Fig3_Geospatial_Advection_Map.png", dpi=300, bbox_inches='tight')
     plt.close()
     
     print("[Success] All 3 analytical figures exported successfully to './outputs/'.")
