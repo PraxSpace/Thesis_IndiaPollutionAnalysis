@@ -201,24 +201,28 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
     plt.close()
 
     # -------------------------------------------------------------------------
-    # 6. FIGURE 3: Northern India Geospatial Wind Flow & Advection Map
+    # 6. FIGURE 3: Northern India Geospatial Wind Flow & Topography Map
     # -------------------------------------------------------------------------
-    print("Generating Figure 3: Geospatial Wind & Advection Map...")
+    print("Generating Figure 3: Geospatial Wind & Advection Map with Topography...")
     import cartopy.crs as ccrs
     import cartopy.feature as cfeature
+    import cartopy.io.img_tiles as cimgt
     
     # Establish spatial boundaries of Northern India
     lon_min, lon_max = 73.5, 81.5
     lat_min, lat_max = 26.0, 33.0
     
-    # Initialize the geospatial projection canvas
-    fig, ax = plt.subplots(figsize=(14, 10), subplot_kw={'projection': ccrs.PlateCarree()})
+    # 1. Initialize High-Res Satellite Topography (Similar to Google Earth)
+    tiler = cimgt.QuadtreeTiles()
+    fig, ax = plt.subplots(figsize=(14, 10), subplot_kw={'projection': tiler.crs})
     ax.set_extent([lon_min, lon_max, lat_min, lat_max], crs=ccrs.PlateCarree())
     
-    # Render Physical Map Background
-    ax.add_feature(cfeature.LAND, facecolor='#f4f6f6')
-    ax.add_feature(cfeature.BORDERS, linewidth=1.5, edgecolor='#2c3e50')
-    ax.add_feature(cfeature.STATES, linewidth=1, linestyle=':', edgecolor='#7f8c8d')
+    # Add the high-resolution topographic image (Zoom level 7 offers good regional detail)
+    ax.add_image(tiler, 7)
+    
+    # Render State and Country Borders (Lightened to contrast with dark satellite imagery)
+    ax.add_feature(cfeature.BORDERS, linewidth=1.5, edgecolor='#ecf0f1', alpha=0.8)
+    ax.add_feature(cfeature.STATES, linewidth=1, linestyle=':', edgecolor='#ecf0f1', alpha=0.8)
     
     stations = {
         'Amritsar': (74.87, 31.63, 'Punjab (Source)'), 'Ludhiana': (75.85, 30.90, 'Punjab (Source)'),
@@ -242,26 +246,30 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
                 mean_u, mean_v = df_w_sub['u10'].mean(), df_w_sub['v10'].mean()
         except Exception: pass
 
-    # 1. Plot synoptic wind vectors (Quiver Field)
-    grid_lons, grid_lats = np.linspace(lon_min, lon_max, 15), np.linspace(lat_min, lat_max, 12)
+    # 2. Plot Natural Synoptic Wind Currents (Streamplot instead of Quiver)
+    # We use a denser 100x100 grid so the streamplot engine can draw smooth, flowing curves
+    grid_lons, grid_lats = np.linspace(lon_min, lon_max, 100), np.linspace(lat_min, lat_max, 100)
     GX, GY = np.meshgrid(grid_lons, grid_lats)
     wind_u, wind_v = np.full_like(GX, mean_u), np.full_like(GY, mean_v)
     wind_speed = np.sqrt(mean_u**2 + mean_v**2)
     
-    q = ax.quiver(GX, GY, wind_u, wind_v, np.full_like(GX, wind_speed), cmap='Blues', 
-                  scale=45, width=0.003, alpha=0.6, transform=ccrs.PlateCarree(), zorder=2)
+    # streamplot creates continuous flowing lines. 
+    # Note: 'alpha' is explicitly omitted here to prevent the TypeError in your specific Matplotlib environment.
+    ax.streamplot(grid_lons, grid_lats, wind_u, wind_v, 
+                  color='white', linewidth=1.2, arrowsize=1.5, density=0.8, 
+                  transform=ccrs.PlateCarree(), zorder=3)
     
-    # 2. Draw Transboundary Advection Corridor (Punjab/Haryana -> Delhi)
+    # 3. Draw Transboundary Advection Corridor (Punjab/Haryana -> Delhi)
     ax.annotate('', xy=(77.23, 28.61), xytext=(75.3, 31.3),
                 arrowprops=dict(arrowstyle="->,head_length=1.2,head_width=0.6", color="#d35400", lw=3.5, linestyle="--"),
                 transform=ccrs.PlateCarree(), zorder=4)
     
     # Highlight Fire Source Region
     cluster_box = plt.Rectangle((74.4, 29.8), 2.2, 2.0, linewidth=2, edgecolor='#e67e22', 
-                                facecolor='#f39c12', alpha=0.2, linestyle='--', transform=ccrs.PlateCarree(), zorder=1)
+                                facecolor='#f39c12', alpha=0.3, linestyle='--', transform=ccrs.PlateCarree(), zorder=2)
     ax.add_patch(cluster_box)
 
-    # 3. Plot Airshed Monitoring Stations
+    # 4. Plot Airshed Monitoring Stations
     lons, lats, vals, labels = [], [], [], []
     for city, (clon, clat, ctype) in stations.items():
         lons.append(clon); lats.append(clat)
@@ -281,7 +289,7 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
                     ha='center', fontsize=11, fontweight='bold', zorder=7,
                     bbox=dict(boxstyle='round,pad=0.2', facecolor='white', alpha=0.9, edgecolor='none'))
 
-    # 4. Integrate Professional Statistics Dashboard
+    # 5. Integrate Professional Statistics Dashboard
     transit_days = 270000 / (wind_speed * 86400) # 270km corridor
     stats_text = (
         "ATMOSPHERIC ADVECTION METRICS\n"
@@ -302,16 +310,17 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
 
     ax.set_title("Northern India Airshed: PM2.5 Severity & Post-Monsoon Advective Wind Trajectories", pad=20, fontsize=14, fontweight='bold')
     
-    # Add map gridlines for longitude/latitude reference
-    gl = ax.gridlines(draw_labels=True, linewidth=0.5, color='gray', alpha=0.5, linestyle='--')
+    # Gridlines adjusted for better visibility over satellite imagery
+    gl = ax.gridlines(draw_labels=True, linewidth=0.5, color='white', alpha=0.4, linestyle='--')
     gl.top_labels = False; gl.right_labels = False
 
     fig.tight_layout()
-    plt.savefig("./outputs/Thesis_Fig3_Geospatial_Advection_Map.png", dpi=300, bbox_inches='tight')
+    plt.savefig("./outputs/WindDataStubbleBurning_3_Geospatial_Advection_Map.png", dpi=300, bbox_inches='tight')
     plt.close()
     
     print("[Success] All 3 analytical figures exported successfully to './outputs/'.")
     return df_merged
+
 
 # Execution Call
 df_cams_analysis = analyze_cams_and_spatial_wind(
