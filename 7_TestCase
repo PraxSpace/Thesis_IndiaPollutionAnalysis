@@ -225,4 +225,4 @@ if __name__ == "__main__":
         exog_cols=exogenous_cols,
         seq_length=7, # Past 7 days window
         hidden_dim=8 # Latent feature dimension size
-    )
+    ) 
