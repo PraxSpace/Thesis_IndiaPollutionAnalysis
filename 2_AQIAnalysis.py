@@ -334,17 +334,18 @@ def generate_pollutant_proportions(delhi_df):
     
     # Isolate the core continuous pollutants (scientific criteria pollutants)
     pollutants = ['pm25', 'pm10', 'no2', 'so2', 'co', 'o3']
+    label_Col = ['PM25', 'PM10', 'NO2', 'SO2', 'CO', 'O3']
     
     # Calculate the annual mean for each pollutant and drop missing data safely
     annual_means = df_props.groupby('year')[pollutants].mean().dropna()
     
     # Normalize values into 100% stacked proportions across each year row
     annual_props = annual_means.div(annual_means.sum(axis=1), axis=0) * 100
-    
+    annual_props.columns = label_Col
     plt.figure(figsize=(12, 6))
     annual_props.plot(kind='area', stacked=True, colormap='viridis', alpha=0.85, ax=plt.gca())
     
-    plt.title('Relative Proportion of Criteria Pollutants Over Time (Delhi Baseline)')
+    plt.title('Relative Proportion of Criteria Pollutants Over Time (Delhi Baseline)') 
     plt.ylabel('Percentage of Total Measured Pollutant Load (%)')
     plt.xlabel('Year')
     plt.legend(title='Criteria Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
@@ -360,19 +361,18 @@ def generate_pollutant_trends(delhi_df):
     df_trends['year'] = df_trends['date'].dt.year
     
     pollutants = ['pm25', 'pm10', 'no2', 'o3'] # Omitted SO2/CO for visual clarity due to vastly different scales
-    
     annual_trends = df_trends.groupby('year')[pollutants].mean().dropna()
     
     plt.figure(figsize=(12, 6))
     for col in annual_trends.columns:
-        plt.plot(annual_trends.index, annual_trends[col], marker='o', linewidth=2.5, label=col.upper())
-        
+        plt.plot(annual_trends.index, annual_trends[col], marker='o', linewidth=2.5)
+
     plt.title('Absolute Temporal Trends of Criteria Pollutants (Delhi Baseline)')
     plt.ylabel('Mean Concentration')
     plt.xlabel('Year')
     plt.grid(True, alpha=0.3)
     plt.legend(title='Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
-    
+     
     plt.tight_layout()
     plt.savefig('./outputs/AQI_10.pollutant_absolute_trends.png', dpi=300)
     plt.close()

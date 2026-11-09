@@ -24,6 +24,7 @@ def plotAnnualRainfallTrend(rainfall_DataSet):
     annual_all = rainfall_DataSet.groupby("YEAR")["ANNUAL"].mean().reset_index()
     plt.figure(figsize=(10, 5))
     sns.lineplot(data=annual_all, x="YEAR", y="ANNUAL", color="navy")
+    sns.regplot(data=annual_all, x="YEAR", y="ANNUAL", scatter=False, color="red", line_kws={"linestyle": "--", "linewidth": 2}, label="Linear Regression" )
     plt.title("Mean Annual Rainfall Over Time")
     plt.xlabel("Year")
     plt.ylabel("Rainfall")
@@ -42,7 +43,7 @@ def plotMonthlyRainfallTrend(rainfall_DataSet, long_df):
     plt.show()
 
 def plotwettestSubDivisions(rainfall_DataSet):
-    top_wettest = rainfall_DataSet.groupby("SUBDIVISION")["ANNUAL"].mean().sort_values(ascending=False).head(10)
+    top_wettest = rainfall_DataSet.groupby("SUBDIVISION")["ANNUAL"].mean().sort_values(ascending=False).head(100)
     plt.figure(figsize=(10, 6))
     top_wettest.sort_values().plot(kind="barh", color="teal")
     plt.title("Top 10 Wettest Subdivisions by Mean Annual Rainfall")
@@ -53,7 +54,7 @@ def plotwettestSubDivisions(rainfall_DataSet):
     plt.show()
 
 def plotDriestSubdivisions(rainfall_DataSet):
-    top_driest = rainfall_DataSet.groupby("SUBDIVISION")["ANNUAL"].mean().sort_values(ascending=True).head(10)
+    top_driest = rainfall_DataSet.groupby("SUBDIVISION")["ANNUAL"].mean().sort_values(ascending=True).head(100)
     plt.figure(figsize=(10, 6))
     top_driest.plot(kind="barh", color="sienna")
     plt.title("Top 10 Driest Subdivisions by Mean Annual Rainfall")
