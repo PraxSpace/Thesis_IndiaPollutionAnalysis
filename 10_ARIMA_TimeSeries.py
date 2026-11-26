@@ -174,15 +174,15 @@ def run_peak_winter_collapsed_arima():
     df_daily['pm25'] = df_daily['pm25'].ffill().bfill()
     df_daily.index = pd.to_datetime(df_daily.index)
     
-    # 2. Filter strictly for Peak Winter months (Nov, Dec, Jan) from 2015 onwards
+    # 2. Filter strictly for Peak Winter months (Oct, Nov, Dec) from 2015 onwards
     df_winter = df_daily[
         (df_daily.index.year >= 2015) & 
-        (df_daily.index.month.isin([11, 12, 1]))
+        (df_daily.index.month.isin([10, 11, 12]))
     ].copy()
     
     # Sort chronologically and reset index to create a clean sequential block
     df_winter = df_winter.sort_values('date').reset_index()
-    print(f"[ETL] Filtered to {len(df_winter)} peak winter daily records (Nov-Jan, 2015+).")
+    print(f"[ETL] Filtered to {len(df_winter)} peak winter daily records (Oct–Dec, 2015+).")
     
     # 3. Train-Test Split (Hold out the last 30 days of the latest winter for validation)
     test_days = 30
@@ -220,7 +220,7 @@ def run_peak_winter_collapsed_arima():
     plt.figure(figsize=(14, 6))
     
     # Plot training history against integer indices
-    plt.plot(train_idx, train_data, label='Historical Peak Winters (Nov–Jan)', color='royalblue', linewidth=1.5)
+    plt.plot(train_idx, train_data, label='Historical Peak Winters (Oct–Dec)', color='royalblue', linewidth=1.5)
     # Plot test ground truth
     plt.plot(test_idx, test_data, label='Actual Winter Test Values', color='black', marker='o', markersize=4)
     # Plot ARIMA forecast over the test window indices
@@ -242,7 +242,7 @@ def run_peak_winter_collapsed_arima():
     for idx in year_starts.index[1:]:
         plt.axvline(x=idx, color='#7f8c8d', linestyle='--', alpha=0.5, zorder=0)
 
-    plt.title("ARIMA Focused Forecasting: Stitched Peak Winters (Nov–Jan) in Delhi", fontsize=12, fontweight='bold', pad=15)
+    plt.title("ARIMA Focused Forecasting: Stitched Peak Winters (Oct–Dec) in Delhi", fontsize=12, fontweight='bold', pad=15)
     plt.xlabel("Concentrated Post-Monsoon / Winter Windows (Off-Season Months Omitted)")
     plt.ylabel("PM2.5 Concentration ($\mu g/m^3$)")
     plt.legend(loc='upper left')
