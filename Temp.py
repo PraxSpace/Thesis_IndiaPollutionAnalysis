@@ -49,6 +49,7 @@ df = df.sort_values("Date").dropna(subset=["Date", "index value", "MeanTemp", "R
 
 # Feature engineering: daily temperature change & rainfall categories
 df["Temp_Change"] = df["MeanTemp"].diff()
+df["AQI_Change"] = df["index value"].diff()
 df["Rain_Category"] = pd.cut(
     df["Rain"],
     bins=[-0.1, 0.0, 5.0, 20.0, np.inf],
@@ -73,8 +74,10 @@ def report_correlation(x, y, label):
     return r_p, p_p, r_s, p_s
 
 r_temp, p_temp, rs_temp, _ = report_correlation(df["MeanTemp"], df["index value"], "Mean Temperature vs. AQI")
-r_dtemp, p_dtemp, rs_dtemp, _ = report_correlation(df["Temp_Change"], df["index value"], "Daily Temp Change (ΔT) vs. AQI")
+# r_dtemp, p_dtemp, rs_dtemp, _ = report_correlation(df["Temp_Change"], df["index value"], "Daily Temp Change (ΔT) vs. AQI")
+r_dtemp, p_dtemp, rs_dtemp, _ = report_correlation(df["Temp_Change"], df["index value"], "Daily Temp Change (ΔT) vs. Daily AQI Change (ΔAQI)")
 r_rain, p_rain, rs_rain, _ = report_correlation(df["Rain"], df["index value"], "Daily Rainfall vs. AQI")
+r_rain, p_rain, rs_rain, _ = report_correlation(df["Rain"], df["AQI_Change"], "Daily Rainfall vs. Daily AQI Change (ΔAQI)")
 
 # Mann-Whitney U test: Dry Days (Rain == 0) vs. Rainy Days (Rain > 0)
 dry_aqi = df.loc[df["Rain"] == 0, "index value"]
@@ -105,19 +108,22 @@ plt.tight_layout()
 plt.savefig("./outputs/1_MeanTemp_vs_AQI.png", dpi=300)
 plt.close()
 
-# Graph 2: Day-to-Day Temperature Change (Delta T) vs. AQI
+# Graph 2: Day-to-Day Temperature Change (Delta T) vs. Day-to-Day AQI Change (Delta AQI)
 plt.figure(figsize=(8, 6))
 sns.regplot(
-    data=df.dropna(subset=["Temp_Change"]), x="Temp_Change", y="index value",
+    data=df.dropna(subset=["Temp_Change", "AQI_Change"]),
+    x="Temp_Change",
+    y="AQI_Change",
     scatter_kws={"alpha": 0.35, "s": 20, "color": "#4c72b0"},
     line_kws={"color": "#d62728", "linewidth": 2}
 )
 plt.axvline(0, color="gray", linestyle="--", linewidth=1)
-plt.title(f"Day-to-Day Temp Change (ΔT) vs. AQI\n(Pearson r = {r_dtemp:.3f}, Spearman ρ = {rs_dtemp:.3f})")
+plt.axhline(0, color="gray", linestyle="--", linewidth=1)
+plt.title(f"Day-to-Day Temp Change (ΔT) vs. AQI Change (ΔAQI)\n(Pearson r = {r_dtemp:.3f}, Spearman ρ = {rs_dtemp:.3f})")
 plt.xlabel("Temperature Change from Previous Day (°C)")
-plt.ylabel("Daily AQI")
+plt.ylabel("AQI Change from Previous Day (ΔAQI)")
 plt.tight_layout()
-plt.savefig("./outputs/2_TempChange_vs_AQI.png", dpi=300)
+plt.savefig("./outputs/2_TempChange_vs_AQIChange.png", dpi=300)
 plt.close()
 
 # Graph 3: Daily Rainfall (mm) vs. AQI
@@ -145,6 +151,33 @@ plt.xlabel("Daily Precipitation Category")
 plt.ylabel("Daily AQI")
 plt.tight_layout()
 plt.savefig("./outputs/4_RainfallCategory_vs_AQI.png", dpi=300)
+plt.close()
+
+# Mann-Whitney U test: Did AQI drop more on Rainy Days than Dry Days?
+dry_daqi = df.loc[df["Rain"] == 0, "AQI_Change"].dropna()
+rainy_daqi = df.loc[df["Rain"] > 0, "AQI_Change"].dropna()
+u_stat, p_mw = stats.mannwhitneyu(dry_daqi, rainy_daqi, alternative="greater")
+
+print(f"\n--- Dry vs. Rainy Days AQI Change (ΔAQI) ---")
+print(f"Dry Days   (n={len(dry_daqi)}): Mean ΔAQI = {dry_daqi.mean():.2f}, Median = {dry_daqi.median():.2f}")
+print(f"Rainy Days (n={len(rainy_daqi)}): Mean ΔAQI = {rainy_daqi.mean():.2f}, Median = {rainy_daqi.median():.2f}")
+print(f"Mann-Whitney U test (Dry ΔAQI > Rainy ΔAQI): p = {p_mw:.4e}")
+
+# Graph 3b: Daily Rainfall (mm) vs. Day-to-Day AQI Change (Delta AQI)
+plt.figure(figsize=(8, 6))
+sns.regplot(
+    data=df.dropna(subset=["AQI_Change"]),
+    x="Rain",
+    y="AQI_Change",
+    scatter_kws={"alpha": 0.35, "s": 20, "color": "#1f77b4"},
+    line_kws={"color": "#2ca02c", "linewidth": 2}
+)
+plt.axhline(0, color="gray", linestyle="--", linewidth=1)
+plt.title(f"Daily Rainfall vs. AQI Change (ΔAQI)\n(Pearson r = {r_rain:.3f}, Spearman ρ = {rs_rain:.3f})")
+plt.xlabel("Daily Rainfall (mm)")
+plt.ylabel("AQI Change from Previous Day (ΔAQI)")
+plt.tight_layout()
+plt.savefig("./outputs/3_Rainfall_vs_AQIChange.png", dpi=300)
 plt.close()
 
 print("Saved all 4 graphs separately to './outputs/'.")
