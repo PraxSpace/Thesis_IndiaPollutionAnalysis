@@ -16,14 +16,9 @@ def parse_mixed_excel_date(val):
     else:
         return pd.to_datetime(val_str, format='mixed', dayfirst=True)
 sns.set_theme(style="ticks")
-plt.rcParams.update({
-    'font.size': 11, 
-    'axes.labelsize': 12, 
-    'axes.titlesize': 13,
-    'figure.titlesize': 15
-})
-# 1: LOAD & SANITIZE DELHI DAILY TEMPERATURE DATA
+plt.rcParams.update({'font.size': 11, 'axes.labelsize': 12, 'axes.titlesize': 13, 'figure.titlesize': 15})
 
+# 1: LOAD & SANITIZE DELHI DAILY TEMPERATURE DATA
 print("1: Sanitizing and compiling Delhi specific data 1951-2024.")
 try:
     df_delhi = pd.read_csv('./archive/DelhiDailyTemperatureData_1951To2024.csv')
@@ -153,7 +148,6 @@ print("6: Computing Time-Series STL Decomposition (Signal Extraction).")
 df_monthly = df_delhi.groupby(['Year', 'Month'])['MeanTemp'].mean().reset_index()
 df_monthly['Timestamp'] = pd.to_datetime(df_monthly['Year'].astype(str) + '-' + df_monthly['Month'].astype(str) + '-01')
 df_monthly = df_monthly.set_index('Timestamp').sort_index()
-# Period=12 targets the annual monthly weather rhythm framework
 res = STL(df_monthly['MeanTemp'], period=12, robust=True).fit()
 fig, (ax_s1, ax_s2, ax_s3) = plt.subplots(3, 1, figsize=(11, 8), sharex=True)
 res.observed.plot(ax=ax_s1, color='#7f8c8d', alpha=0.7)
@@ -196,19 +190,3 @@ plt.title('Thesis Analytical Matrix: Meteorological Factors vs. Vehicular/Urban 
 plt.tight_layout()
 plt.savefig('./outputs/TEMP_7a.delhi_weather_pollution_heatmap.png', dpi=300)
 plt.show()
-# Analytical Computation 2: Ordinary Least Squares (OLS) Regression Analysis
-print("--- Running Multivariate OLS Stagnation Regression Model ---")
-if 'NO2' in df_pollution_master.columns:
-    ols_model = smf.ols('NO2 ~ MeanTemp + Rain', data=df_pollution_master).fit()
-    print(ols_model.summary())
-    plt.figure(figsize=(9, 5))
-    sns.regplot(x='MeanTemp', y='NO2', data=df_pollution_master, 
-                scatter_kws={'alpha':0.25, 'color':'#2c3e50'}, line_kws={'color':'#e74c3c', 'lw':2.5})
-    plt.title('Vehicular Pollution Tracer (NO2) Stagnation Dynamics vs. Mean Ambient Temperature')
-    plt.xlabel('Daily Mean Temperature (°C)')
-    plt.ylabel('NO2 Concentration (µg/m³)')
-    plt.grid(True, alpha=0.2)
-    plt.tight_layout()
-    plt.savefig('./outputs/TEMP_7b.delhi_no2_vs_temperature_regression.png', dpi=300)
-    plt.show()
-print("\n✓ Master Pipeline executed successfully. All environmental charts successfully exported.")
