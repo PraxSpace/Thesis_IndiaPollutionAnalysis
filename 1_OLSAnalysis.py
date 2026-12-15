@@ -16,19 +16,15 @@ os.makedirs("./outputs", exist_ok=True)
 # 1. Load REAL CPCB Delhi AQI Bulletins + IMD Weather
 aqi_df = pd.read_csv("./archive/Delhi_AQIBulletins.csv")
 weather_df = pd.read_csv("./archive/DelhiDailyTemperatureData_1951To2024.csv")
-
 aqi_df.columns = aqi_df.columns.str.strip().str.lower()
 if "city" in aqi_df.columns:
     aqi_df = aqi_df[aqi_df["city"].str.strip().str.lower() == "delhi"].copy()
-
 aqi_df["Date"] = pd.to_datetime(aqi_df["date"], format="mixed", errors="coerce")
 aqi_col = next((c for c in ["index value", "indexvalue", "aqi"] if c in aqi_df.columns), None)
 aqi_df["AQI"] = pd.to_numeric(aqi_df[aqi_col], errors="coerce")
-
 weather_df["Date"] = weather_df["Date"].apply(parse_mixed_excel_date)
 for col in ["Temp Max", "Temp Min", "Rain"]:
     weather_df[col] = pd.to_numeric(weather_df[col], errors="coerce")
-
 weather_df["MeanTemp"] = (weather_df["Temp Max"] + weather_df["Temp Min"]) / 2.0
 weather_df["Temp_Range"] = weather_df["Temp Max"] - weather_df["Temp Min"]
 weather_df["Log_Rain"] = np.log1p(weather_df["Rain"].clip(lower=0))

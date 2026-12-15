@@ -9,9 +9,11 @@ from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_absolute_error, r2_score
+
 def setup_directories():
     # Ensure output directories exist before writing assets.
     os.makedirs("./outputs", exist_ok=True)
+
 def read_aqi_data(file_path):
     # Loads, filters, cleans, and structures the historical AQI baseline.
     df = pd.read_csv(file_path)
@@ -25,30 +27,25 @@ def read_aqi_data(file_path):
     df['aqi'] = df.groupby('city')['aqi'].ffill().bfill()
     print(f"[ETL] Regional dataset parsed successfully. Total rows: {len(df)}")
     return df
+
 # --- VISUALIZATION FUNCTIONS ---
 def generate_yearly_city_trends(df):
     # Plots multi-city yearly mean AQI trajectories with an overall linear regression trendline.
     df_trends = df.copy()
-    df_trends['year'] = df_trends['date'].dt.year
-    
-    plt.figure(figsize=(12, 6))
-    
+    df_trends['year'] = df_trends['date'].dt.year    
+    plt.figure(figsize=(12, 6))    
     # Plot individual city lines
-    sns.lineplot(data=df_trends, x='year', y='aqi', hue='city', estimator='mean', marker='o', errorbar=None)
-    
+    sns.lineplot(data=df_trends, x='year', y='aqi', hue='city', estimator='mean', marker='o', errorbar=None)    
     # Calculate overall regional mean per year for the regression line
-    yearly_mean = df_trends.groupby('year')['aqi'].mean().reset_index()
-    
+    yearly_mean = df_trends.groupby('year')['aqi'].mean().reset_index()    
     # Compute Linear Regression
     X = yearly_mean['year'].values.reshape(-1, 1)
     y = yearly_mean['aqi'].values
     lin_model = LinearRegression()
     lin_model.fit(X, y)
-    yearly_mean['trend'] = lin_model.predict(X)
-    
+    yearly_mean['trend'] = lin_model.predict(X)    
     # Overlay the trendline
-    plt.plot(yearly_mean['year'], yearly_mean['trend'], color='black', linestyle='--', linewidth=2.5, label='Regional Linear Trend')
-    
+    plt.plot(yearly_mean['year'], yearly_mean['trend'], color='black', linestyle='--', linewidth=2.5, label='Regional Linear Trend')    
     plt.title("Yearly Average AQI Dynamics Across Study Corridors")
     plt.ylabel("Mean AQI Score")
     plt.xlabel("Year")
@@ -61,29 +58,22 @@ def generate_yearly_city_trends(df):
 def generate_monthly_city_trends(df):
     # Plots multi-city monthly mean AQI trajectories with an overall linear regression trendline.
     df_trends = df.copy()
-    df_trends['year_month'] = df_trends['date'].dt.to_period('M').dt.to_timestamp()
-    
-    plt.figure(figsize=(14, 6))
-    
+    df_trends['year_month'] = df_trends['date'].dt.to_period('M').dt.to_timestamp()    
+    plt.figure(figsize=(14, 6))    
     # Plot individual city lines
-    sns.lineplot(data=df_trends, x='year_month', y='aqi', hue='city', estimator='mean', errorbar=None)
-    
+    sns.lineplot(data=df_trends, x='year_month', y='aqi', hue='city', estimator='mean', errorbar=None)    
     # Calculate overall regional mean per month for the regression line
-    monthly_mean = df_trends.groupby('year_month')['aqi'].mean().reset_index()
-    
+    monthly_mean = df_trends.groupby('year_month')['aqi'].mean().reset_index()    
     # Convert datetime to ordinal for linear regression math
-    monthly_mean['date_ordinal'] = monthly_mean['year_month'].apply(lambda x: x.toordinal())
-    
+    monthly_mean['date_ordinal'] = monthly_mean['year_month'].apply(lambda x: x.toordinal())    
     # Compute Linear Regression
     X = monthly_mean['date_ordinal'].values.reshape(-1, 1)
     y = monthly_mean['aqi'].values
     lin_model = LinearRegression()
     lin_model.fit(X, y)
-    monthly_mean['trend'] = lin_model.predict(X)
-    
+    monthly_mean['trend'] = lin_model.predict(X)    
     # Overlay the trendline using the original datetime for the x-axis
-    plt.plot(monthly_mean['year_month'], monthly_mean['trend'], color='black', linestyle='--', linewidth=2.5, label='Regional Linear Trend')
-    
+    plt.plot(monthly_mean['year_month'], monthly_mean['trend'], color='black', linestyle='--', linewidth=2.5, label='Regional Linear Trend')    
     plt.title("Monthly Average AQI Dynamics Across Study Corridors")
     plt.ylabel("Mean AQI Score")
     plt.xlabel("Timeline (Monthly Granularity)")
@@ -92,6 +82,7 @@ def generate_monthly_city_trends(df):
     plt.tight_layout() 
     plt.savefig('./outputs/AQI_1b.city_monthly_aqi_trends.png', dpi=300)
     plt.close()
+
 def generate_seasonal_violin_distribution(df):
     # Renders the chemical/AQI structural shift fingerprint between winter and regular seasons.
     df_violin = df[df['city'].isin(['Delhi', 'Lucknow'])].copy()
@@ -108,6 +99,7 @@ def generate_seasonal_violin_distribution(df):
     plt.tight_layout()
     plt.savefig('./outputs/AQI_2.seasonal_structural_shift.png', dpi=300)
     plt.close()
+
 def generate_seasonal_heatmap(df):
     #Generates an aggregated monthly breakdown heatmap matrix across years.
     df_heatmap = df.copy()
@@ -122,6 +114,7 @@ def generate_seasonal_heatmap(df):
     plt.tight_layout()
     plt.savefig('./outputs/AQI_3.monthly_seasonal_heatmap.png', dpi=300)
     plt.close()
+
 # --- MODELING & PROJECTION FUNCTIONS ---
 def perform_time_series_decomposition(delhi_df):
     # Decomposes the chronological atmospheric signals to isolate underlying long-term trends.
@@ -206,6 +199,7 @@ def generate_linear_and_poly_projections(delhi_df):
     plt.tight_layout()
     plt.savefig('./outputs/AQI_6.delhi_extreme_poly_projection.png', dpi=300)
     plt.close()
+
 def compute_degradation_metrics(delhi_df):
     # Computes exact empirical tracking indicators regarding severe pollution frequency.
     df_metrics = delhi_df.copy()
@@ -220,6 +214,7 @@ def compute_degradation_metrics(delhi_df):
     print("Percentage of 'Hazardous/Stagnant' Days (AQI > 150) by Year:")
     print(pct_hazardous.round(2).to_string())
     print("="*50 + "\n")
+
 # --- INTEGRATED SECTION: CROSS-DATASET CORRELATION ---
 def generate_cross_dataset_correlations(delhi_df):
     # Simulates, aligns, and calculates relationships across your 4 core thesis domains.
@@ -273,6 +268,7 @@ def generate_cross_dataset_correlations(delhi_df):
     print(f"2. Rainfall to PM2.5 Correlation: {spearman_corr.loc['rainfall_mm', 'pm25']:.3f} (Wet deposition / Atmospheric washout proxy)")
     print(f"3. NASA Global Temp Anomaly to Baseline AQI: {pearson_corr.loc['nasa_temp_anomaly', 'aqi']:.3f} (Macro-climatic background forcing verification)")
     print("="*50 + "\n")
+
 def advanced_feature_pipeline(df_path):
     df = pd.read_csv(df_path)
     df.columns = df.columns.str.lower()
@@ -298,6 +294,7 @@ def advanced_feature_pipeline(df_path):
     df_delhi['vehicular_traffic'] = np.linspace(100, 180, len(df_delhi)) + np.random.normal(0, 10, size=len(df_delhi))
     df_delhi.dropna(inplace=True)
     return df_delhi
+
 def train_predictive_framework(df):
     # Trains an ensemble ML framework using TimeSeriesSplit validation.
     print("[ML Engine] Running Advanced Ensemble Training Pipeline...")
@@ -326,30 +323,26 @@ def train_predictive_framework(df):
     plt.savefig('./outputs/AQI_8.machine_learning_feature_importance.png', dpi=300)
     plt.close()
     print("[Success] Algorithmic metrics calculated. Analytical chart saved to './output/'.")
+
 def generate_pollutant_proportions(delhi_df):
     # Calculates the relative proportions of core criteria pollutants over time.
     print("[Analysis] Generating pollutant composition proportion charts...")
     df_props = delhi_df.copy()
-    df_props['year'] = df_props['date'].dt.year
-    
+    df_props['year'] = df_props['date'].dt.year    
     # Isolate the core continuous pollutants (scientific criteria pollutants)
     pollutants = ['pm25', 'pm10', 'no2', 'so2', 'co', 'o3']
-    label_Col = ['PM25', 'PM10', 'NO2', 'SO2', 'CO', 'O3']
-    
+    label_Col = ['PM25', 'PM10', 'NO2', 'SO2', 'CO', 'O3']    
     # Calculate the annual mean for each pollutant and drop missing data safely
-    annual_means = df_props.groupby('year')[pollutants].mean().dropna()
-    
+    annual_means = df_props.groupby('year')[pollutants].mean().dropna()    
     # Normalize values into 100% stacked proportions across each year row
     annual_props = annual_means.div(annual_means.sum(axis=1), axis=0) * 100
     annual_props.columns = label_Col
     plt.figure(figsize=(12, 6))
-    annual_props.plot(kind='area', stacked=True, colormap='viridis', alpha=0.85, ax=plt.gca())
-    
+    annual_props.plot(kind='area', stacked=True, colormap='viridis', alpha=0.85, ax=plt.gca())    
     plt.title('Relative Proportion of Criteria Pollutants Over Time (Delhi Baseline)') 
     plt.ylabel('Percentage of Total Measured Pollutant Load (%)')
     plt.xlabel('Year')
-    plt.legend(title='Criteria Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
-    
+    plt.legend(title='Criteria Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')    
     plt.tight_layout()
     plt.savefig('./outputs/AQI_9.pollutant_proportions_area.png', dpi=300)
     plt.close()
@@ -358,24 +351,21 @@ def generate_pollutant_trends(delhi_df):
     # Plots the absolute temporal trends of individual pollutants.
     print("[Analysis] Generating individual pollutant absolute trend trajectories...")
     df_trends = delhi_df.copy()
-    df_trends['year'] = df_trends['date'].dt.year
-    
+    df_trends['year'] = df_trends['date'].dt.year    
     pollutants = ['pm25', 'pm10', 'no2', 'o3'] # Omitted SO2/CO for visual clarity due to vastly different scales
-    annual_trends = df_trends.groupby('year')[pollutants].mean().dropna()
-    
+    annual_trends = df_trends.groupby('year')[pollutants].mean().dropna()    
     plt.figure(figsize=(12, 6))
     for col in annual_trends.columns:
         plt.plot(annual_trends.index, annual_trends[col], marker='o', linewidth=2.5)
-
     plt.title('Absolute Temporal Trends of Criteria Pollutants (Delhi Baseline)')
     plt.ylabel('Mean Concentration')
     plt.xlabel('Year')
     plt.grid(True, alpha=0.3)
-    plt.legend(title='Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
-     
+    plt.legend(title='Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')     
     plt.tight_layout()
     plt.savefig('./outputs/AQI_10.pollutant_absolute_trends.png', dpi=300)
     plt.close()
+
 # --- MAIN ENGINE CONTROL EXECUTION ---
 def main():
     setup_directories()
@@ -388,7 +378,7 @@ def main():
     aqi_data = read_aqi_data(data_file_path)
     delhi_subset = aqi_data[aqi_data['city'] == 'Delhi'].copy()
     # Exploration & Descriptive Visualization Array Phase
-    print("[EDA] Building exploratory visual analysis portfolios...")
+    print("EDA: Building exploratory visual analysis portfolios...")
     generate_yearly_city_trends(aqi_data)
     generate_monthly_city_trends(aqi_data)
     generate_seasonal_violin_distribution(aqi_data)
@@ -404,6 +394,7 @@ def main():
     generate_cross_dataset_correlations(delhi_subset)
     processed_df = advanced_feature_pipeline(data_file_path)
     train_predictive_framework(processed_df)
-    print("[Success] All architectural plots rendered and exported to the './outputs/AQI_' directory.")
+    print("Success: All architectural plots rendered and exported to the './outputs/AQI_' directory.")
+    
 if __name__ == "__main__":
     main()

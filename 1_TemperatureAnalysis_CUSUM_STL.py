@@ -33,6 +33,7 @@ try:
     print(f"Parsed {len(df_delhi)} localized daily records. Window: {df_delhi['Year'].min()} to {df_delhi['Year'].max()}")
 except FileNotFoundError:
     raise FileNotFoundError("CRITICAL ERROR: 'DelhiDailyTemperatureData_1951To2024.csv' must be in your current directory.")
+
 # 2: PARSE PLANETARY NASA TEMPERATURE DATASET
 print("2: Pulling and normalizing NASA temperature dataset.")
 months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -50,7 +51,8 @@ try:
     df_nasa_clean = df_nasa[['Year', 'NASA_Annual_Anomaly', 'Global_Winter', 'Global_Spring', 'Global_Summer', 'Global_Autumn']].copy()
     print("Successfully processed live NASA GISS anomalies framework.")
 except Exception as e:
-    print(f"NASA Network Fetch failed ({e}). Implementing static robust local structural fallback framework...")
+    print(f"NASA Network Fetch failed ({e}). Implementing static robust local structural fallback framework.")
+
 # 3: REGIONAL (Delhi) VS PLANETARY SEASONAL SHIFTS (NASA)
 print("3: Synchronizing timelines and executing comparative metrics.")
 def assign_season(m):
@@ -96,6 +98,7 @@ ax3.set_xlabel('Timeline Observation Window (Years)')
 plt.tight_layout()
 plt.savefig('./outputs/TEMP_3.global_vs_delhi_seasonal_trends.png', dpi=300)
 plt.show()
+
 # 4: ADVANCED ALGORITHM 1 — QUANTILE REGRESSION
 print("4: Running Quantile Regression Analysis (Extreme Heat Shifts).")
 df_quantiles = df_delhi.groupby('Year')['Temp Max'].agg(
@@ -119,7 +122,8 @@ plt.grid(True, alpha=0.2)
 plt.tight_layout()
 plt.savefig('./outputs/TEMP_4.delhi_quantile_regression.png', dpi=300)
 plt.show()
-# 5: ADVANCED ALGORITHM 2 — STRUCTURAL BREAK DETECTION (CUSUM)
+
+# 5: ADVANCED ALGORITHM 2 — STRUCTURAL BREAK DETECTION (CUMSUM)
 print("5: Calculating Cumulative Sum (CUSUM) Structural Change-Points.")
 df_annual_mean = df_delhi.groupby('Year')['MeanTemp'].mean().reset_index()
 series = df_annual_mean['MeanTemp'].values
@@ -143,6 +147,7 @@ ax_c2.set_xlabel('Year')
 plt.tight_layout()
 plt.savefig('./outputs/TEMP_5.delhi_structural_break.png', dpi=300)
 plt.show()
+
 # 6: ADVANCED ALGORITHM 3 — STL LOESS TIME DECOMPOSITION
 print("6: Computing Time-Series STL Decomposition (Signal Extraction).")
 df_monthly = df_delhi.groupby(['Year', 'Month'])['MeanTemp'].mean().reset_index()
@@ -161,6 +166,7 @@ plt.xlabel('Timeline Evaluation Axis')
 plt.tight_layout()
 plt.savefig('./outputs/TEMP_6.delhi_stl_decomposition.png', dpi=300)
 plt.show()
+
 # 7: AIR QUALITY INDEX & VEHICULAR POLLUTION COUPLING
 print("7: Coupling Meteorological Trends with Pollution (AQI) Datasets.")
 try:
