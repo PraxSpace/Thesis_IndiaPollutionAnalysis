@@ -1,5 +1,5 @@
-import numpy as np # linear algebra
-import pandas as pd # data processing, CSV file I/O (e.g. pd.read_csv)
+import numpy as np
+import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 from scipy.stats import linregress, zscore
@@ -17,7 +17,6 @@ def readRainfallData(fileName):
         data[c] = pd.to_numeric(data[c], errors="coerce")
     missing = data.isna().sum().sort_values(ascending=False)
     print(missing[missing > 0])
-
     return data
 
 def plotAnnualRainfallTrend(rainfall_DataSet):
@@ -90,22 +89,16 @@ def main():
     summary_by_sub.to_csv("./outputs/rainfall_6.summary_by_subdivision.csv", index=False)
     summary_by_year.to_csv("./outputs/rainfall_7.summary_by_year.csv", index=False)
     summary_by_month.to_csv("./outputs/rainfall_8.summary_by_month.csv")
-
     # 1. Annual rainfall trend for all subdivisions
     plotAnnualRainfallTrend(rainfall_DataSet)
-
     # 2. Monthly rainfall pattern
     plotMonthlyRainfallTrend(rainfall_DataSet, long_df)
-
     # 3. Top wettest subdivisions
     plotwettestSubDivisions(rainfall_DataSet)
-
     # 4. Top driest subdivisions
     plotDriestSubdivisions(rainfall_DataSet)
-
     # 5. Heatmap of yearly rainfall by subdivision
     plotHeatmapYearlyRainfallOverSubdivision(rainfall_DataSet)  
-
     # 6. Linear trend analysis by subdivision
     trend_results = []
     for sub, g in rainfall_DataSet.groupby("SUBDIVISION"):
@@ -119,13 +112,10 @@ def main():
                 "r2": r_value**2,
                 "n": len(g)
             })
-
     trend_df = pd.DataFrame(trend_results).sort_values("p_value")
     trend_df.to_csv("./outputs/rainfall_9.trend_by_subdivision.csv", index=False)
-
     # 13. Mann-Kendall trend test per subdivision
     mk_results = []
-
     for sub, g in rainfall_DataSet.groupby("SUBDIVISION"):
         g = g.dropna(subset=["ANNUAL"]).sort_values("YEAR")
         if len(g) >= 10:
@@ -134,45 +124,32 @@ def main():
                 "SUBDIVISION": sub,
                 "trend": res.trend,
                 "p": res.p, 
-
                 "Tau": res.Tau,
                 "slope": res.slope
             })
-
     mk_df = pd.DataFrame(mk_results)
     print(mk_df)
     mk_df.to_csv("./outputs/rainfall_10.mk_trend_results.csv", index=False)
-
     # 14. Variability analysis
     variability = rainfall_DataSet.groupby("SUBDIVISION")["ANNUAL"].agg(["mean", "std"]).reset_index()
     variability["cv"] = variability["std"] / variability["mean"]
     variability = variability.sort_values("cv", ascending=False)
-
     variability.to_csv("./outputs/rainfall_11.variability_by_subdivision.csv", index=False)
-
     # 15. Wet and dry year classification
     annual_global = rainfall_DataSet.groupby("YEAR")["ANNUAL"].mean().reset_index()
     annual_global["zscore"] = zscore(annual_global["ANNUAL"].fillna(annual_global["ANNUAL"].mean()))
-
     wet_years = annual_global[annual_global["zscore"] >= 1]
     dry_years = annual_global[annual_global["zscore"] <= -1]
-
     wet_years.to_csv("./outputs/rainfall_12.wet_years.csv", index=False)
     dry_years.to_csv("./outputs/rainfall_13.dry_years.csv", index=False)
-
     # 16. Seasonality share
     season_df = rainfall_DataSet.groupby("SUBDIVISION")[season_cols].mean().reset_index()
     season_df["season_total"] = season_df[season_cols].sum(axis=1)
-
     for c in season_cols:
         season_df[c + "_share"] = season_df[c] / season_df["season_total"]
-
     season_df.to_csv("./outputs/rainfall_14.seasonality_by_subdivision.csv", index=False)
-
     # 17. Final cleaned export
     rainfall_DataSet.to_csv("./outputs/rainfall_15.cleaned_imd_rainfall.csv", index=False)
     long_df.to_csv("./outputs/rainfall_16.long_format_monthly_rainfall.csv", index=False)
     print("Done")
-
-
 main()

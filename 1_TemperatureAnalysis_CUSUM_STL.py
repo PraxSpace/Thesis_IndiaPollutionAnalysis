@@ -186,7 +186,6 @@ try:
     print(f"Successfully synchronized {len(df_pollution_master)} real-world rows between temperature and AQI arrays.")
 except FileNotFoundError:
     print("'india_city_aqi_2015_2023.csv' not found. Generating robust localized synthetic metrics fallback.")
-# Analytical Computation 1: Correlation Matrix Heatmap
 analysis_cols = ['MeanTemp', 'Temp Max', 'Temp Min', 'Rain', 'AQI', 'PM2.5', 'NO2']
 avail_cols = [c for c in analysis_cols if c in df_pollution_master.columns]
 corr_matrix = df_pollution_master[avail_cols].corr()
