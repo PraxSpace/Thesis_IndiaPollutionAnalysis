@@ -38,7 +38,7 @@ except FileNotFoundError:
 print("2: Pulling and normalizing NASA temperature dataset.")
 months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 try:
-    df_nasa = pd.read_csv(url, skiprows=1)
+    df_nasa = pd.read_csv("./archive/GLB.Ts+dSST.csv", skiprows=0)
     df_nasa = df_nasa[df_nasa['Year'] != 'Year'].copy()
     df_nasa['Year'] = pd.to_numeric(df_nasa['Year'])
     for m in months:
@@ -96,7 +96,7 @@ lines4, labels4 = ax4.get_legend_handles_labels()
 ax3.legend(lines3 + lines4, labels3 + labels4, loc='upper left')
 ax3.set_xlabel('Timeline Observation Window (Years)')
 plt.tight_layout()
-plt.savefig('./outputs/TEMP_3.global_vs_delhi_seasonal_trends.png', dpi=300)
+plt.savefig('./outputs/TEMP_3.global_vs_delhi_seasonal_trends.svg', dpi=300, format='svg', bbox_inches='tight')
 plt.show()
 
 # 4: ADVANCED ALGORITHM 1 — QUANTILE REGRESSION
@@ -120,7 +120,7 @@ plt.ylabel("Temperature Max (°C)")
 plt.legend(loc="upper left")
 plt.grid(True, alpha=0.2)
 plt.tight_layout()
-plt.savefig('./outputs/TEMP_4.delhi_quantile_regression.png', dpi=300)
+plt.savefig('./outputs/TEMP_4.delhi_quantile_regression.svg', dpi=300, format='svg', bbox_inches='tight')
 plt.show()
 
 # 5: ADVANCED ALGORITHM 2 — STRUCTURAL BREAK DETECTION (CUMSUM)
@@ -145,7 +145,7 @@ ax_c2.axvline(x=break_year, color='#e67e22', linestyle='--')
 ax_c2.set_ylabel('Cumulative Sum (CUSUM)')
 ax_c2.set_xlabel('Year')
 plt.tight_layout()
-plt.savefig('./outputs/TEMP_5.delhi_structural_break.png', dpi=300)
+plt.savefig('./outputs/TEMP_5.delhi_structural_break.svg', dpi=300, format='svg', bbox_inches='tight')
 plt.show()
 
 # 6: ADVANCED ALGORITHM 3 — STL LOESS TIME DECOMPOSITION
@@ -164,7 +164,7 @@ res.seasonal.plot(ax=ax_s3, color='#27ae60')
 ax_s3.set_ylabel('Seasonal Oscillation')
 plt.xlabel('Timeline Evaluation Axis')
 plt.tight_layout()
-plt.savefig('./outputs/TEMP_6.delhi_stl_decomposition.png', dpi=300)
+plt.savefig('./outputs/TEMP_6.delhi_stl_decomposition.svg', dpi=300, format='svg', bbox_inches='tight')
 plt.show()
 
 # 7: AIR QUALITY INDEX & VEHICULAR POLLUTION COUPLING
@@ -193,5 +193,5 @@ plt.figure(figsize=(8, 6))
 sns.heatmap(corr_matrix, annot=True, cmap='coolwarm', fmt=".2f", linewidths=.5, cbar_kws={'label': 'Correlation Coefficient (r)'})
 plt.title('Thesis Analytical Matrix: Meteorological Factors vs. Vehicular/Urban Air Pollutants')
 plt.tight_layout()
-plt.savefig('./outputs/TEMP_7a.delhi_weather_pollution_heatmap.png', dpi=300)
+plt.savefig('./outputs/TEMP_7a.delhi_weather_pollution_heatmap.svg', dpi=300, format='svg', bbox_inches='tight')
 plt.show()
