@@ -246,7 +246,7 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
     gl = ax.gridlines(draw_labels=True, linewidth=0.5, color='white', alpha=0.4, linestyle='--')
     gl.top_labels = False; gl.right_labels = False
     fig.tight_layout()
-    plt.savefig("./outputs/WindDataStubbleBurning_3_Geospatial_Advection_Map_2.png", dpi=300, bbox_inches='tight')
+    plt.savefig("./outputs/WindDataStubbleBurning_3_Geospatial_Advection_Map_2.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print("[Success] All 3 analytical figures exported successfully to './outputs/'.")
     return df_merged
