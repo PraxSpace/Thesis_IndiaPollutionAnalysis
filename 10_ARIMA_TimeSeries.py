@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 from statsmodels.tsa.stattools import adfuller
 from statsmodels.tsa.arima.model import ARIMA
 from sklearn.metrics import mean_absolute_error, mean_squared_error
+plt.rcParams['svg.fonttype'] = 'none'
 
 def run_peak_pollution_weekly_arima():
     os.makedirs("./outputs", exist_ok=True)
@@ -96,8 +97,8 @@ def run_peak_pollution_weekly_arima():
     plt.legend(loc='upper left')
     plt.grid(True, axis='y', alpha=0.3)
     plt.tight_layout()
-    output_path = './outputs/ARIMA_Peak_Pollution_Weekly_Forecast_Clean.png'
-    plt.savefig(output_path, dpi=300)
+    output_path = './outputs/ARIMA_Peak_Pollution_Weekly_Forecast_Clean.svg'
+    plt.savefig(output_path, dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print(f"[Success] Clean peak pollution weekly ARIMA plot saved to '{output_path}'.")
 
@@ -205,8 +206,8 @@ def run_peak_pollution_monthly_arima():
     plt.legend(loc='upper left')
     plt.grid(True, axis='y', alpha=0.3)
     plt.tight_layout()
-    output_path = './outputs/ARIMA_Peak_Pollution_Monthly_OctJan_Forecast.png'
-    plt.savefig(output_path, dpi=300)
+    output_path = './outputs/ARIMA_Peak_Pollution_Monthly_OctJan_Forecast.svg'
+    plt.savefig(output_path, dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print(f"[Success] Clean peak pollution monthly ARIMA plot saved to '{output_path}'.")
     
