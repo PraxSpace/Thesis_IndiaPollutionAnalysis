@@ -26,9 +26,9 @@ def plotAnnualRainfallTrend(rainfall_DataSet):
     sns.regplot(data=annual_all, x="YEAR", y="ANNUAL", scatter=False, color="red", line_kws={"linestyle": "--", "linewidth": 2}, label="Linear Regression" )
     plt.title("Mean Annual Rainfall Over Time")
     plt.xlabel("Year")
-    plt.ylabel("Rainfall")
+    plt.ylabel("Rainfall (mm)")
     plt.tight_layout()
-    plt.savefig("./outputs/rainfall_1.annual_rainfall_trend.png", dpi=300)
+    plt.savefig("./outputs/rainfall_1.annual_rainfall_trend.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
 
 def plotMonthlyRainfallTrend(rainfall_DataSet, long_df):
@@ -36,9 +36,9 @@ def plotMonthlyRainfallTrend(rainfall_DataSet, long_df):
     sns.barplot(data=long_df, x="Month", y="Rainfall", estimator=np.mean, errorbar=None)
     plt.title("Average Monthly Rainfall Pattern")
     plt.xlabel("Month")
-    plt.ylabel("Rainfall")
+    plt.ylabel("Rainfall (mm)")
     plt.tight_layout()
-    plt.savefig("./outputs/rainfall_2.monthly_rainfall_pattern.png", dpi=300)
+    plt.savefig("./outputs/rainfall_2.monthly_rainfall_pattern.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
 
 def plotwettestSubDivisions(rainfall_DataSet):
@@ -46,10 +46,10 @@ def plotwettestSubDivisions(rainfall_DataSet):
     plt.figure(figsize=(10, 6))
     top_wettest.sort_values().plot(kind="barh", color="teal")
     plt.title("Top Wettest Subdivisions by Mean Annual Rainfall")
-    plt.xlabel("Rainfall")
+    plt.xlabel("Rainfall (mm)")
     plt.ylabel("Subdivision")
     plt.tight_layout()
-    plt.savefig("./outputs/rainfall_3.top10_wettest_subdivisions.png", dpi=300)
+    plt.savefig("./outputs/rainfall_3.top10_wettest_subdivisions.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
 
 def plotDriestSubdivisions(rainfall_DataSet):
@@ -57,10 +57,10 @@ def plotDriestSubdivisions(rainfall_DataSet):
     plt.figure(figsize=(10, 6))
     top_driest.plot(kind="barh", color="sienna")
     plt.title("Top Driest Subdivisions by Mean Annual Rainfall")
-    plt.xlabel("Rainfall")
+    plt.xlabel("Rainfall (mm)")
     plt.ylabel("Subdivision")
     plt.tight_layout()
-    plt.savefig("./outputs/rainfall_4.top10_driest_subdivisions.png", dpi=300)
+    plt.savefig("./outputs/rainfall_4.top10_driest_subdivisions.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
 
 def plotHeatmapYearlyRainfallOverSubdivision(rainfall_DataSet):
@@ -71,7 +71,7 @@ def plotHeatmapYearlyRainfallOverSubdivision(rainfall_DataSet):
     plt.xlabel("Year")
     plt.ylabel("Subdivision")
     plt.tight_layout()
-    plt.savefig("./outputs/rainfall_5.rainfall_heatmap.png", dpi=300)
+    plt.savefig("./outputs/rainfall_5.rainfall_heatmap.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
 
 def main():
