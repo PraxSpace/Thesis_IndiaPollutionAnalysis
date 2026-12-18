@@ -262,7 +262,7 @@ def generate_cross_dataset_correlations(delhi_df):
         linewidths=1.5, 
         cbar_kws={'label': 'Correlation Coefficient (r)'}
     )
-    plt.title('Thesis Analytical Matrix: Cross-Dataset Atmospheric & Anthropogenic Correlations (Delhi-NCR)', fontsize=12, pad=15)
+    plt.title('Analytical Matrix: Cross-Dataset Atmospheric & Anthropogenic Correlations (Delhi-NCR)', fontsize=12, pad=15)
     plt.tight_layout()
     plt.savefig('./outputs/AQI_7.cross_dataset_correlation_heatmap.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
