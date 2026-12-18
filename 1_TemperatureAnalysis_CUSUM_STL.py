@@ -5,6 +5,7 @@ import seaborn as sns
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
 from statsmodels.tsa.seasonal import STL
+plt.rcParams['svg.fonttype'] = 'none'
 url = 'https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv' # NASA TEMP DATASET
 # https://data.opencity.in/dataset/daily-temperature-70-years-data-for-major-indian-cities/resource/0c853240-47a3-428c-bb5e-933e74245e08 # Delhi specific dataset
 # Helper function to correct mixed formatting and corrupted Excel serial numbers

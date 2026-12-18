@@ -6,6 +6,7 @@ from scipy.stats import linregress, zscore
 import pymannkendall as mk
 plt.style.use("seaborn-v0_8")
 sns.set_palette("tab10")
+plt.rcParams['svg.fonttype'] = 'none'
 
 def readRainfallData(fileName):
     data = pd.read_csv(fileName)

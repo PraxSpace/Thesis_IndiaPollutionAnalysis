@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+plt.rcParams['svg.fonttype'] = 'none'
 plt.style.use('seaborn-v0_8-whitegrid')
 plt.rcParams.update({'font.size': 11, 'axes.labelsize': 12, 'axes.titlesize': 13})
 def process_agricultural_fire_data(file_path):
@@ -48,7 +49,7 @@ def process_agricultural_fire_data(file_path):
     plt.xlabel('Climatic Calendar Months')
     plt.ylabel('Average Satellite Active Fire Counts')
     plt.tight_layout()
-    plt.savefig("./outputs/CropBurning_1.agricultural_burning_seasonal_profile.png", dpi=300)
+    plt.savefig("./outputs/CropBurning_1.agricultural_burning_seasonal_profile.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
     # GRAPH 2: ANNUAL-SEASONAL INTENSITY HEATMAP
     print("Generating Graph 2: Seasonal Intensity Heatmap...")
@@ -66,7 +67,7 @@ def process_agricultural_fire_data(file_path):
     plt.xlabel('Climatic Calendar Months')
     plt.ylabel('Observation Window (Years)')
     plt.tight_layout()
-    plt.savefig("./outputs/CropBurning_2.stubble_burning_seasonal_heatmap.png", dpi=300)
+    plt.savefig("./outputs/CropBurning_2.stubble_burning_seasonal_heatmap.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     # GRAPH 3: LONG-TERM TREND PROJECTION
     print("Generating Graph 3: Stubble Burning Projection Trend line.")
@@ -89,7 +90,7 @@ def process_agricultural_fire_data(file_path):
     plt.legend(loc='upper left')
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig("./outputs/CropBurning_3.stubble_burning_trend_projection.png", dpi=300)
+    plt.savefig("./outputs/CropBurning_3.stubble_burning_trend_projection.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print("All visual assets exported to the './outputs' directory successfully.")
     return agri_monthly

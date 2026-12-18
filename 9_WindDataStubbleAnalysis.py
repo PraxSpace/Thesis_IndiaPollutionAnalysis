@@ -7,6 +7,7 @@ import xarray as xr
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import pearsonr, spearmanr
+plt.rcParams['svg.fonttype'] = 'none'
 def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file='./outputs/era5_wind_processed.csv'):
     """
     Ingests CAMS EAC4 GRIB reanalysis, CPCB ground telemetry, and ERA5 wind data.
@@ -128,7 +129,7 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
     plt.title(f"Empirical Reanalysis Validation: Ground PM2.5 vs CAMS (r = {r_p:.2f})", pad=15, fontsize=14)
     ax1.grid(True, axis='y', linestyle=':', alpha=0.6)
     fig.tight_layout()
-    plt.savefig("./outputs/WindDataStubbleBurning_1_CAMS_TimeSeries_Validation.png", dpi=300)
+    plt.savefig("./outputs/WindDataStubbleBurning_1_CAMS_TimeSeries_Validation.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     # 5. FIGURE 2: Statistical Correlation & Goodness-of-Fit Scatter
     print("Generating Figure 2: Statistical Correlation Scatter Plot...")
@@ -149,7 +150,7 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
                    fontsize=10, verticalalignment='top',
                    bbox=dict(boxstyle='round,pad=0.5', facecolor='#ecf0f1', edgecolor='#bdc3c7'))
     plt.tight_layout()
-    plt.savefig("./outputs/WindDataStubbleBurning_2_Correlation_Diagnostic.png", dpi=300)
+    plt.savefig("./outputs/WindDataStubbleBurning_2_Correlation_Diagnostic.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     # 6. FIGURE 3: Northern India Geospatial Wind Flow & Advection Map
     print("Generating Figure 3: Geospatial Wind & Advection Map with Topography...")

@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import os
 from scipy import stats
+plt.rcParams['svg.fonttype'] = 'none'
 
 def parse_mixed_excel_date(val):
     val_str = str(val).strip()

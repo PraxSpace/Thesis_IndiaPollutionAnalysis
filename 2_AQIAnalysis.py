@@ -9,6 +9,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.metrics import mean_absolute_error, r2_score
+plt.rcParams['svg.fonttype'] = 'none'
 
 def setup_directories():
     # Ensure output directories exist before writing assets.
