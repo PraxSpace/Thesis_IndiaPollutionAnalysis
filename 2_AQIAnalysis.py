@@ -52,7 +52,7 @@ def generate_yearly_city_trends(df):
     plt.grid(True, alpha=0.3)
     plt.legend(title="Target Cities", bbox_to_anchor=(1.05, 1), loc='upper left')
     plt.tight_layout() 
-    plt.savefig('./outputs/AQI_1a.city_yearly_aqi_trends.png', dpi=300)
+    plt.savefig('./outputs/AQI_1a.city_yearly_aqi_trends.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 def generate_monthly_city_trends(df):
@@ -80,7 +80,7 @@ def generate_monthly_city_trends(df):
     plt.grid(True, alpha=0.3)
     plt.legend(title="Target Cities", bbox_to_anchor=(1.05, 1), loc='upper left')
     plt.tight_layout() 
-    plt.savefig('./outputs/AQI_1b.city_monthly_aqi_trends.png', dpi=300)
+    plt.savefig('./outputs/AQI_1b.city_monthly_aqi_trends.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 def generate_seasonal_violin_distribution(df):
@@ -97,7 +97,7 @@ def generate_seasonal_violin_distribution(df):
     plt.ylabel('AQI Score')
     plt.grid(axis='y', alpha=0.3)
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_2.seasonal_structural_shift.png', dpi=300)
+    plt.savefig('./outputs/AQI_2.seasonal_structural_shift.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 def generate_seasonal_heatmap(df):
@@ -112,7 +112,7 @@ def generate_seasonal_heatmap(df):
     plt.ylabel("Month")
     plt.xlabel("Year")
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_3.monthly_seasonal_heatmap.png', dpi=300)
+    plt.savefig('./outputs/AQI_3.monthly_seasonal_heatmap.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 # --- MODELING & PROJECTION FUNCTIONS ---
@@ -139,7 +139,7 @@ def perform_time_series_decomposition(delhi_df):
     ax4.legend(loc='upper left')
     ax4.grid(True, alpha=0.2)
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_4.delhi_ts_decomposition.png', dpi=300)
+    plt.savefig('./outputs/AQI_4.delhi_ts_decomposition.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 def generate_linear_and_poly_projections(delhi_df):
@@ -183,7 +183,7 @@ def generate_linear_and_poly_projections(delhi_df):
     plt.legend(loc='upper left')
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_5.delhi_linear_trend_projection.png', dpi=300)
+    plt.savefig('./outputs/AQI_5.delhi_linear_trend_projection.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     # RENDER PROJECTION GRAPH B: Extreme Risk Frontier Curve
     plt.figure(figsize=(12, 6))
@@ -197,7 +197,7 @@ def generate_linear_and_poly_projections(delhi_df):
     plt.legend(loc='upper left')
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_6.delhi_extreme_poly_projection.png', dpi=300)
+    plt.savefig('./outputs/AQI_6.delhi_extreme_poly_projection.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 def compute_degradation_metrics(delhi_df):
@@ -258,7 +258,7 @@ def generate_cross_dataset_correlations(delhi_df):
     )
     plt.title('Thesis Analytical Matrix: Cross-Dataset Atmospheric & Anthropogenic Correlations (Delhi-NCR)', fontsize=12, pad=15)
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_7.cross_dataset_correlation_heatmap.png', dpi=300)
+    plt.savefig('./outputs/AQI_7.cross_dataset_correlation_heatmap.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print("\n" + "="*50)
     print("CROSS-DATASET STATISTICAL INSIGHTS")
@@ -319,7 +319,7 @@ def train_predictive_framework(df):
     plt.bar(range(X.shape[1]), importances[indices], align="center", color="teal")
     plt.xticks(range(X.shape[1]), [features[i] for i in indices], rotation=45, ha='right')
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_8.machine_learning_feature_importance.png', dpi=300)
+    plt.savefig('./outputs/AQI_8.machine_learning_feature_importance.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print("[Success] Algorithmic metrics calculated. Analytical chart saved to './output/'.")
 
@@ -343,7 +343,7 @@ def generate_pollutant_proportions(delhi_df):
     plt.xlabel('Year')
     plt.legend(title='Criteria Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_9.pollutant_proportions_area.png', dpi=300)
+    plt.savefig('./outputs/AQI_9.pollutant_proportions_area.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 def generate_pollutant_trends(delhi_df):
@@ -352,17 +352,19 @@ def generate_pollutant_trends(delhi_df):
     df_trends = delhi_df.copy()
     df_trends['year'] = df_trends['date'].dt.year
     pollutants = ['pm25', 'pm10', 'no2', 'o3'] # Omitted SO2/CO for visual clarity due to vastly different scales
+    label_Col = ['PM25', 'PM10', 'NO2', 'O3']
     annual_trends = df_trends.groupby('year')[pollutants].mean().dropna()
+    annual_trends.columns = label_Col
     plt.figure(figsize=(12, 6))
     for col in annual_trends.columns:
-        plt.plot(annual_trends.index, annual_trends[col], marker='o', linewidth=2.5)
+        plt.plot(annual_trends.index, annual_trends[col], marker='o', linewidth=2.5, label=col)
     plt.title('Absolute Temporal Trends of Criteria Pollutants (Delhi Baseline)')
     plt.ylabel('Mean Concentration')
     plt.xlabel('Year')
     plt.grid(True, alpha=0.3)
     plt.legend(title='Pollutants', bbox_to_anchor=(1.05, 1), loc='upper left')
     plt.tight_layout()
-    plt.savefig('./outputs/AQI_10.pollutant_absolute_trends.png', dpi=300)
+    plt.savefig('./outputs/AQI_10.pollutant_absolute_trends.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 # --- MAIN ENGINE CONTROL EXECUTION ---
