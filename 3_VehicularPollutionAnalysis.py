@@ -129,7 +129,7 @@ def generate_baseline_plots(state_summary, fleet_summary):
     )
     axes[1].set_title('Proportional Distribution of Total CO2 Output by Fleet Segment')
     plt.tight_layout()
-    plt.savefig('./outputs/VehiclePollution_3.thesis_baseline_emissions_plots.png', dpi=300)
+    plt.savefig('./outputs/VehiclePollution_3.thesis_baseline_emissions_plots.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
 
 def generate_thesis_plots(df):
@@ -149,7 +149,7 @@ def generate_thesis_plots(df):
     ax.set_xticklabels(pollutants)
     ax.legend()
     plt.tight_layout()
-    plt.savefig('./outputs/VehiclePollution_3.thesis_ev_mitigation_simulation.png', dpi=300)
+    plt.savefig('./outputs/VehiclePollution_3.thesis_ev_mitigation_simulation.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print("[Success] Multi-pollutant scenario modeling completed. Asset output mapped to './outputs/'.")
 
@@ -213,7 +213,7 @@ def generate_long_term_projection(older_df, target_year=2030):
     plt.legend()
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig('./outputs/VehiclePollution_4.emission_projection_2030.png', dpi=300)
+    plt.savefig('./outputs/VehiclePollution_4.emission_projection_2030.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print(f"[Success] Projected emissions through {future_years[-1]} based on {cagr:.1%} annual growth rate.")
 
@@ -279,7 +279,7 @@ def generate_ev_adoption_projection(older_df, detailed_df, target_year=2030):
     plt.legend()
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig('./outputs/VehiclePollution_5.ev_mitigation_projection.png', dpi=300)
+    plt.savefig('./outputs/VehiclePollution_5.ev_mitigation_projection.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print(f"[Success] Projected EV mitigation models generated targeting {target_reduction:.1%} absolute emissions reduction by {target_year}.")
 

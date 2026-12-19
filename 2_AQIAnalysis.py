@@ -252,10 +252,24 @@ def generate_cross_dataset_correlations(delhi_df):
     # numeric_only=True is applied directly to filter non-numeric categories gracefully
     pearson_corr = master_df.corr(method='pearson', numeric_only=True)
     spearman_corr = master_df.corr(method='spearman', numeric_only=True)
+
+    # Map internal column names to formatted display labels
+    label_mapping = {
+        'pm25': 'PM2.5',
+        'no2': 'NO2',
+        'aqi': 'AQI',
+        'rainfall_mm': 'Rainfall (mm)',
+        'vehicular_traffic': 'Vehicular_traffic',
+        'nasa_temp_anomaly': 'Nasa_Temp_Anomaly (°C)'
+    }
+
+    # Apply the labels to both rows and columns of the correlation matrix
+    pearson_corr_plot = pearson_corr.rename(index=label_mapping, columns=label_mapping)
+
     # Correlation Heatmap
     plt.figure(figsize=(10, 8))
     sns.heatmap(
-        pearson_corr, 
+        pearson_corr_plot, 
         annot=True, 
         cmap='coolwarm', 
         fmt=".2f", 

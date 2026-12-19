@@ -375,7 +375,7 @@ def run_covid_weighted_xgboost_5yr():
     plt.legend(loc="upper left", fontsize=9)
     plt.grid(True, axis="y", alpha=0.3)
     plt.tight_layout()
-    plt.savefig("./outputs/XGBoost_5Yr_COVID_Weighted_Dual_Projection.png", dpi=300)
+    plt.savefig("./outputs/XGBoost_5Yr_COVID_Weighted_Dual_Projection.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     # --- PLOT 2: Explainable AI (XAI) Feature Importance Gain ---
     importances = xgb_model.feature_importances_
@@ -387,10 +387,10 @@ def run_covid_weighted_xgboost_5yr():
     plt.xlabel("Normalized Feature Importance (Gain)")
     plt.grid(True, axis="x", alpha=0.3)
     plt.tight_layout()
-    plt.savefig("./outputs/XGBoost_5Yr_COVID_Weighted_Feature_Importance.png", dpi=300)
+    plt.savefig("./outputs/XGBoost_5Yr_COVID_Weighted_Feature_Importance.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print(f"[Success] Holdout MAE: {mae:.2f} | RMSE: {rmse:.2f} | R²: {r2:.3f}")
-    print("[Success] Charts saved to './outputs/XGBoost_5Yr_COVID_Weighted_Dual_Projection.png' and Feature Importance.")
+    print("[Success] Charts saved to './outputs/XGBoost_5Yr_COVID_Weighted_Dual_Projection.svg' and Feature Importance.")
 
 if __name__ == "__main__":
     run_covid_weighted_xgboost_5yr()
