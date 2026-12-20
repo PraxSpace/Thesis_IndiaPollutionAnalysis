@@ -167,32 +167,3 @@ plt.xlabel('Timeline Evaluation Axis')
 plt.tight_layout()
 plt.savefig('./outputs/TEMP_6.delhi_stl_decomposition.svg', dpi=300, format='svg', bbox_inches='tight')
 plt.show()
-
-# 7: AIR QUALITY INDEX & VEHICULAR POLLUTION COUPLING
-print("7: Coupling Meteorological Trends with Pollution (AQI) Datasets.")
-try:
-    df_aqi = pd.read_csv('./archive/india_city_aqi_2015_2023.csv')
-    df_aqi = df_aqi[df_aqi['city'].str.lower() == 'delhi'].copy()
-    df_aqi['Date'] = pd.to_datetime(df_aqi['date'], errors='coerce')
-    aqi_metrics = ['pm25', 'pm10', 'no2', 'so2', 'co', 'o3', 'aqi']
-    for col in aqi_metrics:
-        df_aqi[col] = pd.to_numeric(df_aqi[col], errors='coerce')
-    df_aqi_clean = df_aqi[['Date', 'pm25', 'pm10', 'no2', 'so2', 'co', 'o3', 'aqi']].rename(
-        columns={
-            'pm25': 'PM2.5', 'pm10': 'PM10', 'no2': 'NO2', 
-            'so2': 'SO2', 'co': 'CO', 'o3': 'O3', 'aqi': 'AQI'
-        }
-    )
-    df_pollution_master = pd.merge(df_delhi, df_aqi_clean, on='Date', how='inner')
-    print(f"Successfully synchronized {len(df_pollution_master)} real-world rows between temperature and AQI arrays.")
-except FileNotFoundError:
-    print("'india_city_aqi_2015_2023.csv' not found. Generating robust localized synthetic metrics fallback.")
-analysis_cols = ['MeanTemp', 'Temp Max', 'Temp Min', 'Rain', 'AQI', 'PM2.5', 'NO2']
-avail_cols = [c for c in analysis_cols if c in df_pollution_master.columns]
-corr_matrix = df_pollution_master[avail_cols].corr()
-plt.figure(figsize=(8, 6))
-sns.heatmap(corr_matrix, annot=True, cmap='coolwarm', fmt=".2f", linewidths=.5, cbar_kws={'label': 'Correlation Coefficient (r)'})
-plt.title('Thesis Analytical Matrix: Meteorological Factors vs. Vehicular/Urban Air Pollutants')
-plt.tight_layout()
-plt.savefig('./outputs/TEMP_7a.delhi_weather_pollution_heatmap.svg', dpi=300, format='svg', bbox_inches='tight')
-plt.show()
