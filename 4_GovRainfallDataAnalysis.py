@@ -64,17 +64,6 @@ def plotDriestSubdivisions(rainfall_DataSet):
     plt.savefig("./outputs/rainfall_4.top10_driest_subdivisions.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
 
-def plotHeatmapYearlyRainfallOverSubdivision(rainfall_DataSet):
-    pivot = rainfall_DataSet.pivot_table(index="SUBDIVISION", columns="YEAR", values="ANNUAL", aggfunc="mean")
-    plt.figure(figsize=(16, 10))
-    sns.heatmap(pivot, cmap="YlGnBu")
-    plt.title("Annual Rainfall Heatmap by Subdivision and Year")
-    plt.xlabel("Year")
-    plt.ylabel("Subdivision")
-    plt.tight_layout()
-    plt.savefig("./outputs/rainfall_5.rainfall_heatmap.svg", dpi=300, format='svg', bbox_inches='tight')
-    plt.show()
-
 def main():
     rainfall_DataSet = readRainfallData("./archive/Sub_Division_IMD_2017.csv")
     month_cols = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"]
@@ -98,8 +87,6 @@ def main():
     plotwettestSubDivisions(rainfall_DataSet)
     # 4. Top driest subdivisions
     plotDriestSubdivisions(rainfall_DataSet)
-    # 5. Heatmap of yearly rainfall by subdivision
-    plotHeatmapYearlyRainfallOverSubdivision(rainfall_DataSet)  
     # 6. Linear trend analysis by subdivision
     trend_results = []
     for sub, g in rainfall_DataSet.groupby("SUBDIVISION"):
