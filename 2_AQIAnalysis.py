@@ -158,10 +158,6 @@ def generate_linear_and_poly_projections(delhi_df):
     y_lin = delhi_linear['aqi'].values
     lin_model = LinearRegression()
     lin_model.fit(X_lin, y_lin)
-    # Define continuous target prediction boundary stretching to Dec 31, 2026
-    future_dates_daily = pd.date_range(start=delhi_linear['date'].max() + pd.Timedelta(days=1), end='2026-12-31', freq='D')
-    future_timestamps_daily = future_dates_daily.map(pd.Timestamp.to_julian_date).values.reshape(-1, 1)
-    future_preds_linear = lin_model.predict(future_timestamps_daily)
     # 2. Non-Linear Extreme Risk Frontier (90th Percentile) Calculations
     delhi_extreme = delhi_df.set_index('date')['aqi'].resample('M').quantile(0.90).to_frame()
     delhi_extreme['time_index'] = np.arange(len(delhi_extreme))
@@ -171,40 +167,6 @@ def generate_linear_and_poly_projections(delhi_df):
     X_poly_transformed = poly_features.fit_transform(X_poly)
     poly_model = LinearRegression()
     poly_model.fit(X_poly_transformed, y_poly)
-    # Extrapolation frame matching the late 2026 horizon
-    future_months = 36  
-    X_future_poly = np.arange(len(delhi_extreme), len(delhi_extreme) + future_months).reshape(-1, 1)
-    X_future_poly_transformed = poly_features.transform(X_future_poly)
-    future_preds_poly = poly_model.predict(X_future_poly_transformed)
-    future_dates_monthly = pd.date_range(start=delhi_extreme.index.max() + pd.Timedelta(days=1), periods=future_months, freq='M')
-    # RENDER PROJECTION GRAPH A: Linear Continuous Pipeline
-    # plt.figure(figsize=(12, 6))
-    # plt.plot(delhi_linear['date'], delhi_linear['aqi'], label='Historical Daily AQI (2015-2023)', color='gray', alpha=0.5)
-    # plt.plot(delhi_linear['date'], lin_model.predict(X_lin), label='Historical Baseline Regression', color='blue', lw=2)
-    # plt.plot(future_dates_daily, future_preds_linear, label='Linear Trend Projection (Target 2024-2026)', color='red', linestyle='--', lw=2)
-    # plt.axhline(y=150, color='darkred', linestyle=':', label='Hazardous Threshold Boundary (AQI 150+)')
-    # plt.title('Delhi-NCR Baseline AQI Trajectory & Continuous 2026 Projection')
-    # plt.xlabel('Year')
-    # plt.ylabel('AQI Value')
-    # plt.legend(loc='upper left')
-    # plt.grid(True, alpha=0.3)
-    # plt.tight_layout()
-    # plt.savefig('./outputs/AQI_5.delhi_linear_trend_projection.svg', dpi=300, format='svg', bbox_inches='tight')
-    # plt.close()
-    # RENDER PROJECTION GRAPH B: Extreme Risk Frontier Curve
-    # plt.figure(figsize=(12, 6))
-    # plt.plot(delhi_extreme.index, delhi_extreme['aqi'], label='Historical 90th Percentile AQI (Extreme Exposure)', color='purple', marker='o', alpha=0.6)
-    # plt.plot(delhi_extreme.index, poly_model.predict(X_poly_transformed), color='navy', linestyle='--', label='Historical Poly Baseline Trend')
-    # plt.plot(future_dates_monthly, future_preds_poly, color='red', linestyle='-', lw=2.5, label='90th Percentile Risk Horizon (Projected 2024-2026)')
-    # plt.axhline(y=400, color='darkred', linestyle=':', label='Severe-to-Hazardous Threshold Event Limit (AQI 400)')
-    # plt.title('Delhi-NCR Accelerated Extreme Pollution Risk Frontier: Non-Linear Projections to 2026')
-    # plt.xlabel('Timeline')
-    # plt.ylabel('90th Percentile AQI (Peak Stagnation Exposure Index)')
-    # plt.legend(loc='upper left')
-    # plt.grid(True, alpha=0.3)
-    # plt.tight_layout()
-    # plt.savefig('./outputs/AQI_6.delhi_extreme_poly_projection.svg', dpi=300, format='svg', bbox_inches='tight')
-    # plt.close()
 
 def compute_degradation_metrics(delhi_df):
     # Computes exact empirical tracking indicators regarding severe pollution frequency.
@@ -334,14 +296,6 @@ def train_predictive_framework(df):
     #2. MODEL EXPLAINABILITY (Feature Importance)
     importances = model.feature_importances_
     indices = np.argsort(importances)[::-1]
-    # plt.figure(figsize=(10, 6))
-    # plt.title("Thesis Explainable AI (XAI): Feature Importance Drivers for Delhi AQI")
-    # plt.bar(range(X.shape[1]), importances[indices], align="center", color="teal")
-    # plt.xticks(range(X.shape[1]), [features[i] for i in indices], rotation=45, ha='right')
-    # plt.tight_layout()
-    # plt.savefig('./outputs/AQI_8.machine_learning_feature_importance.svg', dpi=300, format='svg', bbox_inches='tight')
-    # plt.close()
-    # print("[Success] Algorithmic metrics calculated. Analytical chart saved to './output/'.")
 
 def generate_pollutant_proportions(delhi_df):
     # Calculates the relative proportions of core criteria pollutants over time.
