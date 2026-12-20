@@ -15,7 +15,6 @@ def parse_mixed_excel_date(val):
     if val_str.isdigit():
         return pd.to_datetime(int(val_str), unit="D", origin="1899-12-30")
     return pd.to_datetime(val_str, format="mixed", dayfirst=True, errors="coerce")
-
 def load_aqi_data():
     """Prefers CPCB Delhi_AQIBulletins.csv; falls back to india_city_aqi_2015_2023.csv."""
     bulletin_path = "./archive/Delhi_AQIBulletins.csv"
@@ -45,7 +44,6 @@ def load_aqi_data():
     df_daily["aqi"] = df_daily["aqi"].ffill().bfill()
     df_daily.index.name = "date"
     return df_daily
-
 def load_imd_weather():
     """Loads IMD Delhi daily temperature and rainfall telemetry."""
     path = "./archive/DelhiDailyTemperatureData_1951To2024.csv"
@@ -66,7 +64,6 @@ def load_imd_weather():
     w_daily["rain_mm"] = w_daily["rain_mm"].fillna(0.0)
     w_daily["temp_change"] = w_daily["mean_temp"].diff().fillna(0.0)
     return w_daily
-
 def load_nasa_gistemp():
     """Loads NASA GISS GISTEMP v4 monthly surface temperature anomalies (°C)."""
     path = "./archive/GLB.Ts+dSST.csv"
@@ -85,8 +82,6 @@ def load_nasa_gistemp():
     g_melt["nasa_temp_anomaly"] = pd.to_numeric(g_melt["nasa_temp_anomaly"], errors="coerce")
     g_melt = g_melt.dropna(subset=["date", "nasa_temp_anomaly"]).sort_values("date").set_index("date")
     return g_melt[["nasa_temp_anomaly"]].resample("D").ffill()
-
-
 def load_morth_vehicular_emissions():
     """
     Loads MoRTH historical vehicle population (1951-2022) and computes annual
@@ -139,7 +134,6 @@ def load_morth_vehicular_emissions():
     annual["date"] = pd.to_datetime(annual.index.astype(str) + "-01-01")
     annual = annual.set_index("date").resample("D").interpolate(method="time")
     return annual, cagr
-
 def load_nasa_firms():
     """Optional loader for NASA FIRMS active fire / FRP CSV if present in ./archive/."""
     for fname in ["nasa_firms_fires.csv", "firms_punjab_haryana.csv", "stubble_burning_firms.csv"]:
@@ -157,7 +151,6 @@ def load_nasa_firms():
                 daily_frp["frp_ewm_3d"] = daily_frp["total_frp"].ewm(span=3, adjust=False).mean()
                 return daily_frp
     return None
-
 # 2. SEASONAL & COVID-19 WEIGHTING HELPERS
 def assign_peak_season(dates):
     """Maps Oct-Dec of year Y and Jan of year Y+1 into a continuous season label (e.g., '2015-16')."""
@@ -198,7 +191,6 @@ def fit_detrended_xgb(train_df, test_df, trend_features, xgb_features, weights):
     xgb_model.fit(train_df[xgb_features], train_residuals, sample_weight=weights)
     test_pred = test_trend + xgb_model.predict(test_df[xgb_features])
     return trend_model, xgb_model, test_pred
-
 # 3. MAIN EXECUTION PIPELINE
 def run_covid_weighted_xgboost_5yr():
     os.makedirs("./outputs", exist_ok=True)
