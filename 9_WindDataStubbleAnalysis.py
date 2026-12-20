@@ -92,45 +92,6 @@ def analyze_cams_and_spatial_wind(cams_grib_file, cpcb_aqi_file, era5_wind_file=
         print(f"Spearman Rank Correlation (rho): {r_s:.4f} (p-value: {p_val_s:.4e})")
         print(f"Coefficient of Determ. (R²) : {r_squared:.4f}")
         print("=" * 50 + "\n")
-    # 4. FIGURE 1: Time-Series Reanalysis Validation (FOCUSED X-AXIS)
-    print("Generating Figure 1: Longitudinal Alignment Plot (Focused Months)...")
-    # 1. Collapse the Gaps: Sort chronologically and drop the original datetime index
-    df_plot = df_winter.sort_values('date').reset_index(drop=True)
-    # Create a sequential integer index to plot against, completely removing summer gaps
-    x_indices = np.arange(len(df_plot))
-    fig, ax1 = plt.subplots(figsize=(14, 6))
-    # Plot Ground PM2.5 (CPCB Telemetry)
-    ax1.plot(x_indices, df_plot['pm25'], color='#c0392b', linewidth=2, label='CPCB Observed Ground PM2.5')
-    ax1.set_ylabel('Ground PM2.5 (µg/m³)', color='#c0392b', fontweight='bold')
-    ax1.tick_params(axis='y', labelcolor='#c0392b')
-    # Plot CAMS PM2.5 on secondary axis
-    ax2 = ax1.twinx()
-    ax2.plot(x_indices, df_plot['CAMS_PM25_ugm3'], color='#2980b9', linestyle='-', linewidth=1.8, alpha=0.85, label='CAMS EAC4 Reanalysis PM2.5')
-    ax2.set_ylabel('CAMS PM2.5 (µg/m³)', color='#2980b9', fontweight='bold')
-    ax2.tick_params(axis='y', labelcolor='#2980b9')
-    # 2. Synchronize the Y-Axes: Lock both arrays to a shared absolute scale
-    max_pm25 = max(df_plot['pm25'].max(), df_plot['CAMS_PM25_ugm3'].max())
-    y_limit = max_pm25 * 1.10
-    ax1.set_ylim(0, y_limit)
-    ax2.set_ylim(0, y_limit)
-    # 3. Format X-Axis: Dynamically label the start of each new year
-    df_plot['year'] = df_plot['date'].dt.year
-    year_starts = df_plot.drop_duplicates(subset=['year'], keep='first')
-    ax1.set_xticks(year_starts.index)
-    ax1.set_xticklabels(year_starts['year'], fontweight='bold')
-    ax1.set_xlabel('Concentrated Post-Monsoon Windows (Oct-Nov Data Only)')
-    # Draw vertical separators to clearly mark the stitched boundaries between years
-    for idx in year_starts.index[1:]:
-        ax1.axvline(x=idx, color='#7f8c8d', linestyle='--', alpha=0.6, zorder=0)
-    # Consolidate legends into a single box
-    lines_1, labels_1 = ax1.get_legend_handles_labels()
-    lines_2, labels_2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines_1 + lines_2, labels_1 + labels_2, loc='upper left', framealpha=0.95, edgecolor='#bdc3c7')
-    plt.title(f"Empirical Reanalysis Validation: Ground PM2.5 vs CAMS (r = {r_p:.2f})", pad=15, fontsize=14)
-    ax1.grid(True, axis='y', linestyle=':', alpha=0.6)
-    fig.tight_layout()
-    plt.savefig("./outputs/WindDataStubbleBurning_1_CAMS_TimeSeries_Validation.svg", dpi=300, format='svg', bbox_inches='tight')
-    plt.close()
     # 5. FIGURE 2: Statistical Correlation & Goodness-of-Fit Scatter
     print("Generating Figure 2: Statistical Correlation Scatter Plot...")
     plt.figure(figsize=(8, 6))
