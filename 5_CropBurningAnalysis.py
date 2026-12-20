@@ -51,46 +51,6 @@ def process_agricultural_fire_data(file_path):
     plt.tight_layout()
     plt.savefig("./outputs/CropBurning_1.agricultural_burning_seasonal_profile.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.show()
-    # GRAPH 2: ANNUAL-SEASONAL INTENSITY HEATMAP
-    print("Generating Graph 2: Seasonal Intensity Heatmap...")
-    heatmap_matrix = agri_monthly.pivot(index='Year', columns='Month', values='fire_count').fillna(0)
-    plt.figure(figsize=(12, 6))
-    month_labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    sns.heatmap(
-        heatmap_matrix, 
-        cmap='YlOrRd', 
-        annot=False, 
-        cbar_kws={'label': 'Active Fire Pixel Detections'},
-        xticklabels=month_labels
-    )    
-    plt.title('Figure 4.1: Spatiotemporal Cluster Matrix of Active Biomass Burning (Northern India)', pad=15)
-    plt.xlabel('Climatic Calendar Months')
-    plt.ylabel('Observation Window (Years)')
-    plt.tight_layout()
-    plt.savefig("./outputs/CropBurning_2.stubble_burning_seasonal_heatmap.svg", dpi=300, format='svg', bbox_inches='tight')
-    plt.close()
-    # GRAPH 3: LONG-TERM TREND PROJECTION
-    print("Generating Graph 3: Stubble Burning Projection Trend line.")
-    annual_data = agri_monthly.groupby('Year')['fire_count'].sum().reset_index()
-    X = annual_data['Year'].values
-    Y = annual_data['fire_count'].values
-    # Fit a robust quadratic polynomial trend line
-    poly_coeffs = np.polyfit(X, Y, 2)
-    poly_func = np.poly1d(poly_coeffs)
-    future_years = np.arange(X.min(), X.max() + 6)
-    projected_fires = poly_func(future_years)
-    plt.figure(figsize=(10, 5.5))
-    plt.scatter(X, Y, color='#2c3e50', s=60, zorder=3, label='Observed Satellite Detections (NASA)')
-    plt.plot(future_years, projected_fires, color='#e74c3c', linestyle='--', linewidth=2, label='Polynomial Trend Projection (Degree 2)')
-    plt.axvline(x=X.max(), color='#7f8c8d', linestyle=':', alpha=0.8)
-    plt.axvspan(X.max(), future_years.max(), color='#f1c40f', alpha=0.1, label='Predictive Projection Window')
-    plt.title('Figure 4.2: Polynomial Trend Trajectory & Predictive Horizon for Crop Residue Burning', pad=15)
-    plt.xlabel('Chronological Timeline (Years)')
-    plt.ylabel('Annual Aggregate Fire Occurrences')
-    plt.legend(loc='upper left')
-    plt.grid(True, alpha=0.3)
-    plt.tight_layout()
-    plt.savefig("./outputs/CropBurning_3.stubble_burning_trend_projection.svg", dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print("All visual assets exported to the './outputs' directory successfully.")
     return agri_monthly
