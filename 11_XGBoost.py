@@ -8,6 +8,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from xgboost import XGBRegressor
+plt.rcParams['svg.fonttype'] = 'none'
 warnings.filterwarnings("ignore")
 # 1. DATA LOADERS (REAL SCIENTIFIC DATASETS ONLY)
 def parse_mixed_excel_date(val):

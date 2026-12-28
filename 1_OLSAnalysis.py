@@ -4,15 +4,13 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import statsmodels.formula.api as smf
-
+plt.rcParams['svg.fonttype'] = 'none'
 def parse_mixed_excel_date(val):
     val_str = str(val).strip()
     if val_str.isdigit():
         return pd.to_datetime(int(val_str), unit="D", origin="1899-12-30")
     return pd.to_datetime(val_str, format="mixed", dayfirst=True, errors="coerce")
-
 os.makedirs("./outputs", exist_ok=True)
-
 # 1. Load REAL CPCB Delhi AQI Bulletins + IMD Weather
 aqi_df = pd.read_csv("./archive/Delhi_AQIBulletins.csv")
 weather_df = pd.read_csv("./archive/DelhiDailyTemperatureData_1951To2024.csv")
@@ -28,7 +26,6 @@ for col in ["Temp Max", "Temp Min", "Rain"]:
 weather_df["MeanTemp"] = (weather_df["Temp Max"] + weather_df["Temp Min"]) / 2.0
 weather_df["Temp_Range"] = weather_df["Temp Max"] - weather_df["Temp Min"]
 weather_df["Log_Rain"] = np.log1p(weather_df["Rain"].clip(lower=0))
-
 # 2. Inner Merge on Date
 df_reg = pd.merge(
     aqi_df[["Date", "AQI"]],
@@ -36,13 +33,11 @@ df_reg = pd.merge(
     on="Date",
     how="inner"
 ).dropna().sort_values("Date").reset_index(drop=True)
-
 # 3. Fit OLS with Newey-West HAC Standard Errors (accounts for daily autocorrelation)
 ols_model = smf.ols("AQI ~ MeanTemp + Temp_Range + Log_Rain", data=df_reg).fit(
     cov_type="HAC", cov_kwds={"maxlags": 7}
 )
 print(ols_model.summary())
-
 # 4. Plot Regression: Ambient AQI vs. Mean Temperature
 plt.figure(figsize=(9, 5))
 sns.regplot(

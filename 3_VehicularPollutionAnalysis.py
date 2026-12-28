@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-
+plt.rcParams['svg.fonttype'] = 'none'
 # 1. DATA LOOKUPS & REFERENCE FACTOR MATRICES
 ref_df = pd.read_csv("./archive/vehicular_emission_reference_factors.csv")
 EMISSION_FACTORS = {
@@ -30,7 +30,6 @@ MULTI_POLLUTANT_EF = {
     }
     for _, row in mp_df.iterrows()
 }
-
 # 2. CORE FUNCTIONS
 def load_data(filepath='./archive/vehicle_registrations_500k.csv'):
     try:
@@ -48,7 +47,6 @@ def load_data(filepath='./archive/vehicle_registrations_500k.csv'):
             'vehicleCount': [250000, 45000, 890000, 120000, 65000, 35000]
         }
         return pd.DataFrame(fallback_data)
-
 def evaluate_vehicular_footprint(df):
     def calculate_row_footprint(row):
         category = row['vehicleCategoryName']
@@ -65,7 +63,6 @@ def evaluate_vehicular_footprint(df):
         return pd.Series([ef, vkt, annual_emissions_mt])
     df[['emission_factor_kg_km', 'annual_vkt_km', 'annual_emissions_mt']] = df.apply(calculate_row_footprint, axis=1)
     return df
-
 def evaluate_vehicular_footprint_Older(df):
     def calculate_row_footprint(row):
         # Applies localized coefficients to wide-format columns
@@ -78,7 +75,6 @@ def evaluate_vehicular_footprint_Older(df):
         return annual_emissions_mt
     df['annual_emissions_mt'] = df.apply(calculate_row_footprint, axis=1)
     return df
-
 def advanced_vehicle_analytics(df):
     def calculate_metrics(row):
         cat, fuel, count = row['vehicleCategoryName'], row['fuelName'], row['vehicleCount']
@@ -99,7 +95,6 @@ def advanced_vehicle_analytics(df):
         return pd.Series([co2_mitigated, pm25_mitigated, nox_mitigated])
     df[['co2_ev_shift_mt', 'pm25_ev_shift_mt', 'nox_ev_shift_mt']] = df.apply(simulate_ev_mitigation, axis=1)
     return df
-
 # 3. EXPORT & VISUALIZATION FUNCTIONS
 def save_and_print_summaries(df):
     state_summary = df.groupby('stateName')['annual_emissions_mt'].sum().reset_index().sort_values(by='annual_emissions_mt', ascending=False)
@@ -110,7 +105,6 @@ def save_and_print_summaries(df):
     df.to_csv('./outputs/VehiclePollution_1.india_vehicular_emissions_modeled.csv', index=False)
     state_summary.to_csv('./outputs/VehiclePollution_2.state_emissions_summary.csv', index=False)
     return state_summary, fleet_summary
-
 def generate_baseline_plots(state_summary, fleet_summary):
     sns.set_theme(style="whitegrid")
     plt.rcParams.update({'font.size': 11, 'axes.labelsize': 12, 'axes.titlesize': 13})
@@ -131,7 +125,6 @@ def generate_baseline_plots(state_summary, fleet_summary):
     plt.tight_layout()
     plt.savefig('./outputs/VehiclePollution_3.thesis_baseline_emissions_plots.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
-
 def generate_thesis_plots(df):
     sns.set_theme(style="whitegrid")
     summary = df.sum(numeric_only=True)
@@ -152,7 +145,6 @@ def generate_thesis_plots(df):
     plt.savefig('./outputs/VehiclePollution_3.thesis_ev_mitigation_simulation.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print("[Success] Multi-pollutant scenario modeling completed. Asset output mapped to './outputs/'.")
-
 def generate_long_term_projection(older_df, target_year=2030):
     print(f"[Modeling] Calculating historical fleet growth, regression, and {target_year} projection.")
     if 'Year' not in older_df.columns:
@@ -216,7 +208,6 @@ def generate_long_term_projection(older_df, target_year=2030):
     plt.savefig('./outputs/VehiclePollution_4.emission_projection_2030.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print(f"[Success] Projected emissions through {future_years[-1]} based on {cagr:.1%} annual growth rate.")
-
 def generate_ev_adoption_projection(older_df, detailed_df, target_year=2030):
     # 1. Extract Historical EV Share (from the modern detailed dataset)
     if 'fuelName' in detailed_df.columns:
@@ -282,7 +273,6 @@ def generate_ev_adoption_projection(older_df, detailed_df, target_year=2030):
     plt.savefig('./outputs/VehiclePollution_5.ev_mitigation_projection.svg', dpi=300, format='svg', bbox_inches='tight')
     plt.close()
     print(f"[Success] Projected EV mitigation models generated targeting {target_reduction:.1%} absolute emissions reduction by {target_year}.")
-
 # 4. ORCHESTRATED EXECUTION PIPELINE
 if __name__ == '__main__':
     os.makedirs('./outputs', exist_ok=True)
